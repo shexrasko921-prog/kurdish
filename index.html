@@ -1,15 +1,49 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<head>  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>KURDISH — Magic Piano Tiles</title>
+
   <style>
+    :root {
+      --bg-color: #0d0f17;
+      --app-bg: #141824;
+      --hud-bg: #191f2f;
+      --border-color: #262c3d;
+      --text-main: #f4f6fb;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --tile-c1: #38bdf8;
+      --tile-c2: #2563eb;
+    }
+    body.theme-light {
+      --bg-color: #e2e8f0;
+      --app-bg: #f8fafc;
+      --hud-bg: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+    }
+    body.theme-red {
+      --bg-color: #450a0a;
+      --app-bg: #7f1d1d;
+      --hud-bg: #991b1b;
+      --border-color: #b91c1c;
+      --text-main: #fef2f2;
+      --text-muted: #fca5a5;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --tile-c1: #ef4444;
+      --tile-c2: #b91c1c;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     body {
       margin: 0;
-      background: #0d0f17;
-      color: #f4f6fb;
+      background: var(--bg-color);
+      color: var(--text-main);
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       justify-content: center;
@@ -23,27 +57,49 @@
       display: flex;
       flex-direction: column;
       position: relative;
-      background: #141824;
-      border-inline: 1px solid #262c3d;
+      background: var(--app-bg);
+      border-inline: 1px solid var(--border-color);
     }
     .hud {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      background: #191f2f;
-      border-bottom: 1px solid #2b3348;
+      padding: 8px 10px;
+      background: var(--hud-bg);
+      border-bottom: 1px solid var(--border-color);
       z-index: 20;
-      gap: 8px;
+      gap: 6px;
       font-size: 13px;
+      flex-wrap: wrap;
     }
-    .hud-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .brand { gap: 6px; }
+    .hud-row {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 6px;
+      background: #0f1320;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--tile-c1), #10b981);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .hud-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+    .brand { gap: 5px; }
     .brand-title {
       font-weight: 900;
-      letter-spacing: 0.8px;
-      font-size: 14px;
-      color: #f8fafc;
+      letter-spacing: 0.7px;
+      font-size: 13px;
+      color: var(--text-main);
     }
     .flag {
       display: inline-flex;
@@ -53,101 +109,82 @@
       border: 1px solid rgba(255,255,255,0.22);
     }
     .pill {
-      background: #232b40;
-      padding: 4px 9px;
+      background: rgba(255,255,255,0.08);
+      padding: 3px 8px;
       border-radius: 999px;
       font-weight: 700;
-      border: 1px solid #323d5a;
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      color: var(--text-main);
     }
-    .pill-score {
-      background: rgba(59, 130, 246, 0.2);
-      border-color: rgba(96, 165, 250, 0.55);
-      color: #bfdbfe;
-    }
-    .pill-ball {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(52, 211, 153, 0.55);
-      color: #a7f3d0;
-    }
+    .pill-score { border-color: rgba(59, 130, 246, 0.55); color: #bfdbfe; }
+    .pill-ball { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
+    .pill-best { border-color: rgba(251, 191, 36, 0.55); color: #fde047; }
+    
     button {
-      background: #2b3550;
-      color: #fff;
-      border: 1px solid #3f4d73;
+      background: var(--hud-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 6px 10px;
+      padding: 6px 12px;
       cursor: pointer;
       font-weight: 600;
       font-size: 12px;
     }
     button.primary {
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: var(--accent);
       border-color: #60a5fa;
-      padding: 10px 20px;
+      padding: 10px 24px;
       font-size: 14px;
       border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+      color: #fff;
     }
-    button.secondary {
-      background: #232b40;
-      border-color: #475569;
-      padding: 10px 18px;
-      font-size: 14px;
-      border-radius: 12px;
-    }
-    .end-actions {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
+    button.secondary { background: var(--border-color); }
+
     .board-wrap {
       position: relative;
       flex: 1;
       overflow: hidden;
-      background: #0b0d13;
     }
-    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
-    .overlay {
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; background: var(--bg-color); }
+    
+    .screen-view {
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at top, rgba(37, 99, 235, 0.22), rgba(11, 13, 19, 0.94) 62%);
+      background: rgba(13, 15, 23, 0.94);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 24px;
       text-align: center;
       z-index: 30;
-      gap: 12px;
+      gap: 14px;
+      transition: opacity 0.2s ease;
     }
-    .overlay.hidden { display: none; }
+    .screen-view.hidden { display: none !important; opacity: 0; pointer-events: none; }
+    
     .hero-card {
       width: 100%;
       max-width: 360px;
-      background: rgba(23, 28, 43, 0.92);
-      border: 1px solid #323c57;
+      background: var(--hud-bg);
+      border: 1px solid var(--border-color);
       border-radius: 18px;
-      padding: 18px 16px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      gap: 12px;
     }
     .name-input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border-radius: 11px;
-      border: 1px solid #3f4d73;
+      border: 1px solid var(--border-color);
       background: #0f1320;
-      color: #f8fafc;
-      font-size: 14px;
+      color: #fff;
+      font-size: 15px;
       outline: none;
       text-align: center;
-    }
-    .name-input:focus {
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
     }
     .modal {
       position: fixed;
@@ -157,7 +194,7 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal.open { display: flex; }
     .modal-card {
@@ -165,8 +202,8 @@
       max-width: 430px;
       max-height: 82vh;
       overflow-y: auto;
-      background: #171c2b;
-      border: 1px solid #323c57;
+      background: var(--app-bg);
+      border: 1px solid var(--border-color);
       border-radius: 16px;
       padding: 16px;
     }
@@ -176,110 +213,150 @@
       justify-content: space-between;
       padding: 11px 12px;
       border-radius: 12px;
-      background: #20273b;
+      background: var(--hud-bg);
       margin-bottom: 8px;
       gap: 8px;
       cursor: pointer;
-      border: 1px solid transparent;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      border: 1px solid var(--border-color);
     }
-    .song-item:hover {
-      border-color: #60a5fa;
-      transform: translateY(-1px);
-    }
-    .song-item.active { outline: 2px solid #3b82f6; }
-    .song-tag {
-      font-size: 11px;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.16);
-      padding: 4px 8px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-    .leaderboard { width: 100%; max-width: 360px; margin-top: 4px; font-size: 13px; }
+    .leaderboard { width: 100%; max-width: 360px; margin-top: 6px; font-size: 13px; }
     .lb-row {
       display: flex;
       justify-content: space-between;
       padding: 7px 11px;
-      background: #1d2334;
-      border: 1px solid #2b344d;
+      background: var(--hud-bg);
+      border: 1px solid var(--border-color);
       border-radius: 9px;
       margin-bottom: 5px;
+    }
+    .entertainment-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      opacity: 0.8;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <div class="hud">
-      <div class="hud-group brand">
-        <span class="flag" aria-label="ئاڵای کوردستان">
-          <svg viewBox="0 0 36 24" width="28" height="19">
-            <rect width="36" height="8" y="0" fill="#d92626"/>
-            <rect width="36" height="8" y="8" fill="#ffffff"/>
-            <rect width="36" height="8" y="16" fill="#279b48"/>
-            <circle cx="18" cy="12" r="3.6" fill="#f2b705"/>
-          </svg>
-        </span>
-        <span class="brand-title">KURDISH</span>
+      <div class="hud-row">
+        <div class="hud-group brand">
+          <span class="flag" aria-label="ئاڵای کوردستان">
+            <svg viewBox="0 0 36 24" width="28" height="19">
+              <rect width="36" height="8" y="0" fill="#d92626"/>
+              <rect width="36" height="8" y="8" fill="#ffffff"/>
+              <rect width="36" height="8" y="16" fill="#279b48"/>
+              <circle cx="18" cy="12" r="3.6" fill="#f2b705"/>
+            </svg>
+          </span>
+          <span class="brand-title" data-i18n="brand">KURDISH</span>
+        </div>
+        <div class="hud-group">
+          <span class="pill pill-score"><span data-i18n="score">خاڵ</span>: <span id="scoreEl">0</span></span>
+          <span class="pill pill-ball"><span data-i18n="balls">تۆپ</span>: <span id="ballHitsEl">0</span></span>
+          <span class="pill pill-best"><span data-i18n="top">لوتکە</span>: <span id="topBallHitsEl">0</span></span>
+          <button id="openSongsBtn">🎵 <span data-i18n="songs">سترانان</span></button>
+          <button id="openSettingsBtn">⚙️</button>
+        </div>
       </div>
-      <div class="hud-group">
-        <span class="pill pill-score">خاڵ: <span id="scoreEl">0</span></span>
-        <span class="pill pill-ball">تۆپ: <span id="ballHitsEl">0</span></span>
-        <span class="pill">قۆناغ: <span id="levelEl">1</span>/30</span>
-        <span class="pill">کۆمبۆ: <span id="comboEl">0</span></span>
-        <button id="openSongsBtn">🎵 سترانان</button>
+      <div class="hud-row">
+        <div class="hud-group" style="font-size: 11px; color: var(--text-muted); width: 100%; justify-content: space-between;">
+          <span><span data-i18n="level">قۆناغ</span>: <span id="levelEl">1</span>/30</span>
+          <span><span data-i18n="combo">کۆمبۆ</span>: <span id="comboEl">0</span></span>
+          <span id="levelProgressText">پێشکەڤتن: 0%</span>
+        </div>
+      </div>
+      <div class="progress-bar-container">
+        <div id="levelProgressBar" class="progress-bar-fill"></div>
       </div>
     </div>
 
     <div class="board-wrap">
       <canvas id="gameCanvas"></canvas>
 
-      <div id="startOverlay" class="overlay">
+      <!-- VIEW 1: WELCOME SCREEN -->
+      <div id="welcomeScreen" class="screen-view">
         <div class="hero-card">
-          <div style="font-size:12px; color:#93c5fd; font-weight:700;">✨ دەستپێکا یاریێ</div>
-          <h2 style="margin:0;">KURDISH Piano Tiles</h2>
-          <input
-            type="text"
-            id="playerNameInput"
-            class="name-input"
-            maxlength="24"
-            placeholder="ناڤێ خۆ ل ڤێرێ بنڤیسە..."
-            autocomplete="nickname"
-          />
-          <div id="currentSongLabel" style="color:#cbd5e1; font-size:13px;"></div>
-          <div id="phaseInfoLabel" style="color:#94a3b8; font-size:12px;"></div>
-          <button class="primary" id="startBtn">دەستپێک</button>
-          <div style="font-size:11px; color:#9aa4bd;">دوگمەکان: D - F - J - K یان لێدانا تبلێ</div>
+          <h2 data-i18n="welcomeTitle">بخێرهاتی!</h2>
+          <p data-i18n="welcomeDesc">ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.</p>
+          <button class="primary" id="continueFromWelcomeBtn" data-i18n="continue">بەردەوام بە</button>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 2: PLAYER NAME SCREEN -->
+      <div id="nameScreen" class="screen-view hidden">
+        <div class="hero-card">
+          <h2 data-i18n="enterName">ناڤێ خۆ بنڤیسە</h2>
+          <input type="text" id="playerNameInput" class="name-input" maxlength="24" placeholder="ناڤێ خۆ ل ڤێرێ بنڤیسە..." />
+          <button class="primary" id="saveNameBtn" data-i18n="saveAndStart">سەیڤ بکە و دەستپێبکە</button>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
         </div>
         <div class="leaderboard" id="leaderboardEl"></div>
       </div>
 
-      <div id="endOverlay" class="overlay hidden">
+      <!-- VIEW 3: GAME OVER OVERLAY -->
+      <div id="endOverlay" class="screen-view hidden">
         <div class="hero-card">
-          <h2 id="endTitle" style="margin:0;">دوماهیا یارییێ</h2>
+          <h2 id="endTitle" data-i18n="gameOver">دوماهیا یارییێ</h2>
           <div id="endPlayerLabel" style="color:#93c5fd; font-size:13px;"></div>
           <div id="endReason" style="color:#fca5a5;"></div>
-          <div id="endStats" style="font-size:13px; color:#e2e8f0;"></div>
-          <div class="end-actions">
-            <button class="primary" id="retryBtn">دووبارە لێبدە</button>
-            <button class="secondary" id="homeBtn">🏠 Home</button>
+          <div id="endStats" style="font-size:13px;"></div>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+            <button class="primary" id="retryBtn" data-i18n="retry">دووبارە لێبدە</button>
+            <button class="secondary" id="nameChangeBtn" data-i18n="home">🏠 Home</button>
           </div>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- SONG SELECTOR MODAL -->
   <div id="songsModal" class="modal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong>لیستا سترانان (15) — کرتە بکە و دەستپێبکە</strong>
-        <button id="closeSongsBtn">داخستن</button>
+        <strong data-i18n="songsTitle">لیستا سترانان</strong>
+        <button id="closeSongsBtn" data-i18n="close">داخستن</button>
       </div>
       <label style="display:block; margin-bottom:12px; font-size:13px;">
-        بارکرنا فایلێ `.mp3` ژ مۆبایل/کۆمپیوتەری:
+        <span data-i18n="uploadLocal">بارکرنا فایلێ mp3 ژ مۆبایل/کۆمپیوتەری:</span>
         <input type="file" id="localAudioInput" accept="audio/*" style="margin-top:6px; width:100%;" />
       </label>
       <div id="songListEl"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong data-i18n="settingsTitle">سێتینگ (Settings)</strong>
+        <button id="closeSettingsBtn" data-i18n="close">داخستن</button>
+      </div>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: bold;" data-i18n="languageLabel">زمان:</label>
+        <select id="langSelect" style="width: 100%; padding: 8px; border-radius: 6px; background: var(--app-bg); color: var(--text-main);">
+          <option value="ku">کوردی (Kurdish)</option>
+          <option value="ar">عەرەبی (Arabic)</option>
+          <option value="en">ئینگلیزی (English)</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: bold;" data-i18n="themeLabel">رەنگێ یاریێ:</label>
+        <div style="display: flex; gap: 10px;">
+          <button class="theme-btn" data-theme="dark" style="flex: 1; background: #0f1320; color: #fff;">رەش</button>
+          <button class="theme-btn" data-theme="light" style="flex: 1; background: #f8fafc; color: #000; border-color: #cbd5e1;">سپی</button>
+          <button class="theme-btn" data-theme="red" style="flex: 1; background: #7f1d1d; color: #fff;">سور</button>
+        </div>
+      </div>
+
+      <p class="entertainment-note" style="margin-top: 15px; font-size: 12px;" data-i18n="entertainmentNote">
+        ⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.
+      </p>
     </div>
   </div>
 
@@ -301,12 +378,91 @@
   { id: 'osmana', title: 'Osmana (وسمانە)', artist: 'Alend Hazim (ئەلند حازم)', url: 'Alend Hazim - Osmana ئەلند حازم - وسمانە.mp3' },
   { id: 'shakre', title: 'Shakrê', artist: 'Romi Harki', url: 'Romi Harki - Shakrê.mp3' },
 ];
+    const TRANSLATIONS = {
+      ku: {
+        brand: 'KURDISH',
+        score: 'خاڵ',
+        balls: 'تۆپ',
+        top: 'لوتکە',
+        songs: 'سترانان',
+        level: 'قۆناغ',
+        combo: 'کۆمبۆ',
+        welcomeTitle: 'بخێرهاتی!',
+        welcomeDesc: 'ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.',
+        continue: 'بەردەوام بە',
+        enterName: 'ناڤێ خۆ بنڤیسە',
+        saveAndStart: 'سەیڤ بکە و دەستپێبکە',
+        gameOver: 'دوماهیا یارییێ',
+        retry: 'دووبارە لێبدە',
+        home: '🏠 Home',
+        songsTitle: 'لیستا سترانان',
+        close: 'داخستن',
+        uploadLocal: 'بارکرنا فایلێ mp3 ژ مۆبایل/کۆمپیوتەری:',
+        settingsTitle: 'سێتینگ (Settings)',
+        languageLabel: 'زمان:',
+        themeLabel: 'رەنگێ یاریێ:',
+        entertainmentNote: '⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.'
+      },
+      ar: {
+        brand: 'KURDISH',
+        score: 'النقاط',
+        balls: 'الكرات',
+        top: 'الأعلى',
+        songs: 'الأغاني',
+        level: 'المرحلة',
+        combo: 'كومبو',
+        welcomeTitle: 'أهلاً بك!',
+        welcomeDesc: 'هذه اللعبة مصممة للترفيه فقط.',
+        continue: 'متابعة',
+        enterName: 'أدخل اسمك',
+        saveAndStart: 'حفظ والبدء',
+        gameOver: 'نهاية اللعبة',
+        retry: 'إعادة المحاولة',
+        home: '🏠 الرئيسية',
+        songsTitle: 'قائمة الأغاني',
+        close: 'إغلاق',
+        uploadLocal: 'تحميل ملف mp3 من الهاتف/الكمبيوتر:',
+        settingsTitle: 'الإعدادات (Settings)',
+        languageLabel: 'اللغة:',
+        themeLabel: 'لون اللعبة:',
+        entertainmentNote: '⚠️ ملاحظة: هذه اللعبة للترفيه فقط.'
+      },
+      en: {
+        brand: 'KURDISH',
+        score: 'Score',
+        balls: 'Balls',
+        top: 'Top',
+        songs: 'Songs',
+        level: 'Level',
+        combo: 'Combo',
+        welcomeTitle: 'Welcome!',
+        welcomeDesc: 'This game is made purely for entertainment.',
+        continue: 'Continue',
+        enterName: 'Enter your name',
+        saveAndStart: 'Save & Start',
+        gameOver: 'Game Over',
+        retry: 'Try Again',
+        home: '🏠 Home',
+        songsTitle: 'Songs List',
+        close: 'Close',
+        uploadLocal: 'Upload mp3 file from phone/PC:',
+        settingsTitle: 'Settings',
+        languageLabel: 'Language:',
+        themeLabel: 'Game Color:',
+        entertainmentNote: '⚠️ Note: This game is for entertainment only.'
+      }
+    };
 
     const COLS = 4;
     const MAX_LEVEL = 30;
+    const BALLS_PER_LEVEL = 12;
     const LB_KEY = 'kurdish_mpt_lb_v1';
     const SPEED_KEY = 'kurdish_mpt_speed_v1';
     const PLAYER_NAME_KEY = 'kurdish_mpt_player_name_v1';
+    const TOP_BALL_KEY = 'kurdish_mpt_top_balls_v1';
+    const WELCOME_SEEN_KEY = 'kurdish_mpt_welcome_seen_v1';
+    const LANG_KEY = 'kurdish_mpt_lang_v1';
+    const THEME_KEY = 'kurdish_mpt_theme_v1';
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -321,7 +477,11 @@
     let beatCooldown = 0;
     let prevBass = 0;
 
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ku';
+    let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
+
     let playerName = loadPlayerName();
+    let topBallHits = loadTopBallHits();
     let currentSong = SONGS[0];
     let tiles = [];
     let bursts = [];
@@ -339,6 +499,42 @@
     let nextTileId = 1;
     let savedSpeedProfile = loadSpeedProfile();
 
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem(LANG_KEY, lang);
+      document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
+          el.textContent = TRANSLATIONS[lang][key];
+        }
+      });
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem(THEME_KEY, theme);
+      document.body.className = '';
+      if (theme !== 'dark') {
+        document.body.classList.add(`theme-${theme}`);
+      }
+    }
+
+    function loadTopBallHits() {
+      try {
+        return parseInt(localStorage.getItem(TOP_BALL_KEY) || '0', 10);
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveTopBallHits(val) {
+      topBallHits = val;
+      try {
+        localStorage.setItem(TOP_BALL_KEY, String(val));
+      } catch {}
+    }
+
     function loadPlayerName() {
       try {
         return (localStorage.getItem(PLAYER_NAME_KEY) || '').trim();
@@ -355,9 +551,6 @@
     }
 
     nameInput.value = playerName;
-    nameInput.addEventListener('input', () => {
-      savePlayerName(nameInput.value);
-    });
 
     function loadSpeedProfile() {
       try {
@@ -437,11 +630,22 @@
       const phase = getPhase(level);
       document.getElementById('scoreEl').textContent = score;
       document.getElementById('ballHitsEl').textContent = ballHits;
+      document.getElementById('topBallHitsEl').textContent = topBallHits;
       document.getElementById('levelEl').textContent = Math.min(MAX_LEVEL, level);
       document.getElementById('comboEl').textContent = combo;
-      document.getElementById('currentSongLabel').textContent = `${currentSong.title} — ${currentSong.artist}`;
-      document.getElementById('phaseInfoLabel').textContent =
-        `ئاست: ${phase.name} | تۆپ = +${phase.pts} خاڵ | لەزاتی: ${phase.baseLine}`;
+
+      const progress = Math.min(100, Math.floor((hits % BALLS_PER_LEVEL) / BALLS_PER_LEVEL * 100));
+      document.getElementById('levelProgressBar').style.width = progress + '%';
+      
+      const lang = document.getElementById('langSelect').value;
+      const statusText = lang === 'en' ? 'Progress' : lang === 'ar' ? 'التقدم' : 'پێشکەڤتن';
+      document.getElementById('levelProgressText').textContent = `${statusText}: ${progress}% (قۆناغ: ${(hits % BALLS_PER_LEVEL)}/${BALLS_PER_LEVEL})`;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById(screenId);
+      if (el) el.classList.remove('hidden');
     }
 
     function selectSongAndStart(song) {
@@ -464,7 +668,6 @@
             <strong>${s.title}</strong>
             <div style="font-size:12px;color:#9aa4bd;">${s.artist}</div>
           </div>
-          <span class="song-tag">${s.id === currentSong.id ? '▶ دەستپێبکە' : '▶ لێبدە'}</span>
         `;
         div.onclick = () => selectSongAndStart(s);
         list.appendChild(div);
@@ -482,7 +685,7 @@
       const sorted = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
       const el = document.getElementById('leaderboardEl');
       if (!sorted.length) { el.innerHTML = ''; return; }
-      el.innerHTML = '<div style="font-size:12px;color:#9aa4bd;margin-bottom:4px;">باشترین خاڵان</div>' +
+      el.innerHTML = '<div style="font-size:12px;margin-bottom:4px;">باشترین خاڵان</div>' +
         sorted.map((r, i) => `
           <div class="lb-row">
             <span>#${i + 1} ${r.player || 'یاریزان'} — ${r.title}</span>
@@ -507,6 +710,7 @@
       const h = canvas.clientHeight;
       const tileH = Math.max(98, h * 0.22);
       const col = Math.floor(Math.random() * COLS);
+      
       const palettes = [
         ['#38bdf8', '#2563eb'],
         ['#a855f7', '#6366f1'],
@@ -533,6 +737,7 @@
         nameInput.value = playerName;
       }
 
+      showScreen('gameCanvas');
       if (countdownTimer) clearInterval(countdownTimer);
       score = 0;
       hits = 0;
@@ -549,8 +754,6 @@
       beatCooldown = 0;
       state = 'countdown';
       countdownVal = 3;
-      document.getElementById('startOverlay').classList.add('hidden');
-      document.getElementById('endOverlay').classList.add('hidden');
       updateHud();
       audio.src = currentSong.url;
       audio.currentTime = 0;
@@ -569,24 +772,6 @@
       }, 1000);
     }
 
-    function goHome() {
-      if (countdownTimer) {
-        clearInterval(countdownTimer);
-        countdownTimer = null;
-      }
-      audio.pause();
-      audio.currentTime = 0;
-      state = 'idle';
-      tiles = [];
-      bursts = [];
-      floatingScores = [];
-      nameInput.value = playerName;
-      updateHud();
-      loadLeaderboard();
-      document.getElementById('endOverlay').classList.add('hidden');
-      document.getElementById('startOverlay').classList.remove('hidden');
-    }
-
     function endGame(reason) {
       if (state === 'ended') return;
       state = 'ended';
@@ -600,7 +785,7 @@
       document.getElementById('endPlayerLabel').textContent = `یاریزان: ${playerName || 'یاریزان'}`;
       document.getElementById('endReason').textContent = reason;
       document.getElementById('endStats').textContent = `خاڵ: ${score} | تۆپێن لێدای: ${ballHits} | قۆناغ: ${level}/${MAX_LEVEL}`;
-      document.getElementById('endOverlay').classList.remove('hidden');
+      showScreen('endOverlay');
     }
 
     function handleColInput(col) {
@@ -621,6 +806,10 @@
       ballHits += 1;
       combo += 1;
 
+      if (ballHits > topBallHits) {
+        saveTopBallHits(ballHits);
+      }
+
       const phase = getPhase(level);
       let gained = phase.pts;
       score += gained;
@@ -629,7 +818,7 @@
         gained += 5;
       }
 
-      const nextLevel = Math.min(MAX_LEVEL, 1 + Math.floor(hits / 12));
+      const nextLevel = Math.min(MAX_LEVEL, 1 + Math.floor(hits / BALLS_PER_LEVEL));
       if (nextLevel !== level) {
         level = nextLevel;
         saveSpeedProfile(level, getPhase(level).baseLine);
@@ -685,7 +874,7 @@
 
       ctx.clearRect(0, 0, w, h);
       for (let i = 1; i < COLS; i++) {
-        ctx.strokeStyle = '#202638';
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-color');
         ctx.beginPath();
         ctx.moveTo(i * colW, 0);
         ctx.lineTo(i * colW, h);
@@ -694,10 +883,13 @@
 
       ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
       ctx.fillRect(0, banY, w, h - banY);
-      ctx.fillStyle = '#fca5a5';
+      ctx.fillStyle = '#ef4444';
       ctx.font = 'bold 12px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('🚫 ل ڤێرێ لێ نەدە', w / 2, banY + 20);
+      
+      const theme = document.getElementById('langSelect').value;
+      const noTapText = theme === 'en' ? 'NO TAP HERE' : theme === 'ar' ? 'ممنوع اللمس هنا' : 'ل ڤێرێ لێ نەدە';
+      ctx.fillText(`🚫 ${noTapText}`, w / 2, banY + 20);
 
       ctx.strokeStyle = '#ef4444';
       ctx.lineWidth = 2;
@@ -727,31 +919,18 @@
 
       for (const t of tiles) {
         if (t.hit) continue;
-        const x = t.col * colW + 4;
-        const tileW = colW - 8;
+        const x = t.col * colW + 6;
+        const tileW = colW - 12; // Style long vertical piano keys
 
         const grad = ctx.createLinearGradient(x, t.y, x, t.y + t.h);
         grad.addColorStop(0, t.c1);
         grad.addColorStop(1, t.c2);
 
         ctx.save();
-        ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
-        ctx.shadowBlur = 12;
         ctx.fillStyle = grad;
-        drawRoundedRect(x, t.y, tileW, t.h, 14);
+        drawRoundedRect(x, t.y, tileW, t.h, 12);
         ctx.fill();
         ctx.restore();
-
-        const ballR = Math.min(tileW * 0.18, t.h * 0.16, 15);
-        const ballX = x + tileW / 2;
-        const ballY = t.y + t.h / 2;
-        ctx.beginPath();
-        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
-        ctx.stroke();
       }
 
       for (let i = bursts.length - 1; i >= 0; i--) {
@@ -766,7 +945,7 @@
         ctx.globalAlpha = Math.max(0, b.alpha);
         ctx.beginPath();
         ctx.arc(b.x, b.y, Math.min(b.maxR, b.r), 0, Math.PI * 2);
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = '#fff';
         ctx.lineWidth = 3;
         ctx.stroke();
         ctx.restore();
@@ -785,8 +964,6 @@
         ctx.fillStyle = '#fef08a';
         ctx.font = '900 20px system-ui';
         ctx.textAlign = 'center';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-        ctx.shadowBlur = 8;
         ctx.fillText(f.text, f.x, f.y);
         ctx.restore();
       }
@@ -803,11 +980,53 @@
       requestAnimationFrame(loop);
     }
 
-    document.getElementById('startBtn').onclick = startCountdown;
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('settingsModal').classList.add('open');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => {
+      document.getElementById('settingsModal').classList.remove('open');
+    };
+
+    document.getElementById('langSelect').onchange = (e) => {
+      setLanguage(e.target.value);
+      updateHud();
+      loadLeaderboard();
+    };
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.onclick = () => {
+        setTheme(btn.getAttribute('data-theme'));
+      };
+    });
+
+    document.getElementById('continueFromWelcomeBtn').onclick = () => {
+      localStorage.setItem(WELCOME_SEEN_KEY, 'true');
+      showScreen('nameScreen');
+    };
+
+    document.getElementById('saveNameBtn').onclick = () => {
+      if (!nameInput.value.trim()) return;
+      savePlayerName(nameInput.value);
+      loadLeaderboard();
+      startCountdown();
+    };
+
     document.getElementById('retryBtn').onclick = startCountdown;
-    document.getElementById('homeBtn').onclick = goHome;
-    document.getElementById('openSongsBtn').onclick = () => { renderSongs(); document.getElementById('songsModal').classList.add('open'); };
-    document.getElementById('closeSongsBtn').onclick = () => document.getElementById('songsModal').classList.remove('open');
+    document.getElementById('nameChangeBtn').onclick = () => {
+      audio.pause();
+      audio.currentTime = 0;
+      updateHud();
+      loadLeaderboard();
+      showScreen('nameScreen');
+    };
+
+    document.getElementById('openSongsBtn').onclick = () => {
+      renderSongs();
+      document.getElementById('songsModal').classList.add('open');
+    };
+    document.getElementById('closeSongsBtn').onclick = () => {
+      document.getElementById('songsModal').classList.remove('open');
+    };
     document.getElementById('localAudioInput').onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -819,10 +1038,17 @@
       });
     };
 
-    audio.src = currentSong.url;
+    document.getElementById('langSelect').value = currentLang;
+    setLanguage(currentLang);
+    setTheme(currentTheme);
     updateHud();
-    renderSongs();
     loadLeaderboard();
+
+    if (localStorage.getItem(WELCOME_SEEN_KEY) === 'true') {
+      showScreen('nameScreen');
+    } else {
+      showScreen('welcomeScreen');
+    }
     requestAnimationFrame(loop);
   </script>
 </body>
