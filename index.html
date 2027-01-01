@@ -157,7 +157,7 @@
       gap: 14px;
       pointer-events: auto;
     }
-    .screen-view.hidden { display: none !important; pointer-events: none; }
+    .screen-view.hidden { display: none !important; pointer-events: none !important; }
 
     .hero-card {
       width: 100%;
@@ -467,15 +467,21 @@
     function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
     function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 
+    function showAllScreens() {
+      document.querySelectorAll('.screen-view').forEach(s => {
+        s.style.display = 'none';
+      });
+    }
+
     function safeShowScreen(screenId) {
       document.querySelectorAll('.screen-view').forEach(s => {
-        s.classList.add('hidden');
         s.style.display = 'none';
+        s.classList.add('hidden');
       });
       const el = document.getElementById(screenId);
       if (el) {
-        el.classList.remove('hidden');
         el.style.display = 'flex';
+        el.classList.remove('hidden');
       }
       const progressContainer = document.getElementById('levelProgressContainer');
       if (progressContainer) progressContainer.classList.toggle('visible', screenId === 'gameCanvas');
@@ -584,6 +590,7 @@
 
     function renderSongs() {
       const list = document.getElementById('songListEl');
+      if (!list) return;
       list.innerHTML = '';
       SONGS.forEach((s) => {
         const div = document.createElement('div');
@@ -605,6 +612,7 @@
       });
       const sorted = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
       const el = document.getElementById('leaderboardEl');
+      if (!el) return;
       if (!sorted.length) { el.innerHTML = ''; return; }
       el.innerHTML = '<div style="font-size:12px;margin-bottom:4px;">باشترین خاڵان</div>' +
         sorted.map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.player || 'یاریزان'} — ${r.title}</span><strong>${r.score}</strong></div>`).join('');
@@ -638,7 +646,7 @@
       tiles = []; bursts = []; spawnTimer = 0; prevBass = 0; beatCooldown = 0;
       state = 'countdown'; countdownVal = 3;
       updateHud();
-      audio.src = currentSong.url; audio.currentTime = 0;
+      audio.src = songUrlFormatted(currentSong.url); audio.currentTime = 0;
       countdownTimer = setInterval(() => {
         countdownVal -= 1;
         if (countdownVal <= 0) {
@@ -648,6 +656,11 @@
           audio.play().catch(() => {});
         }
       }, 1000);
+    }
+
+    function songUrlFormatted(url) {
+      if (url.startsWith('blob:') || url.startsWith('http')) return url;
+      return url;
     }
 
     function endGame(reason) {
