@@ -82,10 +82,24 @@
     button.primary {
       background: linear-gradient(135deg, #3b82f6, #2563eb);
       border-color: #60a5fa;
-      padding: 10px 22px;
+      padding: 10px 20px;
       font-size: 14px;
       border-radius: 12px;
       box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+    }
+    button.secondary {
+      background: #232b40;
+      border-color: #475569;
+      padding: 10px 18px;
+      font-size: 14px;
+      border-radius: 12px;
+    }
+    .end-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 4px;
     }
     .board-wrap {
       position: relative;
@@ -246,7 +260,10 @@
           <div id="endPlayerLabel" style="color:#93c5fd; font-size:13px;"></div>
           <div id="endReason" style="color:#fca5a5;"></div>
           <div id="endStats" style="font-size:13px; color:#e2e8f0;"></div>
-          <button class="primary" id="retryBtn">دووبارە لێبدە</button>
+          <div class="end-actions">
+            <button class="primary" id="retryBtn">دووبارە لێبدە</button>
+            <button class="secondary" id="homeBtn">🏠 Home</button>
+          </div>
         </div>
       </div>
     </div>
@@ -267,7 +284,8 @@
   </div>
 
   <script>
-    const SONGS = [{ id: 'song-1', title: 'Diyar hk demek bo 2026', artist: 'Diyar HK', url: 'Diyar hk demek bo 2026.mp3' },
+    const SONGS = [
+  { id: 'song-1', title: 'Diyar hk demek bo 2026', artist: 'Diyar HK', url: 'Diyar hk demek bo 2026.mp3' },
   { id: 'song-2', title: 'فڕێم مەدە', artist: 'Taher Ebrahimi & Ferhad Pirbal', url: 'Taher Ebrahimi Frem Mada- Ferhad Pirbal طاهر ابراهیمی فڕێم مەدە - فەرهاد پیربال 2027.mp3' },
   { id: 'song-3', title: 'Nesrine', artist: 'Berdan Mardini', url: 'BERDAN MARDİNİ - NESRİNE Official Video.mp3' },
   { id: 'song-4', title: 'Binaz', artist: 'Karwan Kamil & Dashni Morad', url: 'Karwan Kamil Dashni Morad - Binaz Kurdish Music.mp3' },
@@ -307,6 +325,7 @@
     let currentSong = SONGS[0];
     let tiles = [];
     let bursts = [];
+    let floatingScores = [];
     let score = 0;
     let hits = 0;
     let ballHits = 0;
@@ -524,6 +543,7 @@
         : 1;
       tiles = [];
       bursts = [];
+      floatingScores = [];
       spawnTimer = 0;
       prevBass = 0;
       beatCooldown = 0;
@@ -547,6 +567,24 @@
           audio.play().catch(() => {});
         }
       }, 1000);
+    }
+
+    function goHome() {
+      if (countdownTimer) {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+      }
+      audio.pause();
+      audio.currentTime = 0;
+      state = 'idle';
+      tiles = [];
+      bursts = [];
+      floatingScores = [];
+      nameInput.value = playerName;
+      updateHud();
+      loadLeaderboard();
+      document.getElementById('endOverlay').classList.add('hidden');
+      document.getElementById('startOverlay').classList.remove('hidden');
     }
 
     function endGame(reason) {
@@ -584,8 +622,12 @@
       combo += 1;
 
       const phase = getPhase(level);
-      score += phase.pts;
-      if (combo > 0 && combo % 30 === 0) score += 5;
+      let gained = phase.pts;
+      score += gained;
+      if (combo > 0 && combo % 30 === 0) {
+        score += 5;
+        gained += 5;
+      }
 
       const nextLevel = Math.min(MAX_LEVEL, 1 + Math.floor(hits / 12));
       if (nextLevel !== level) {
@@ -596,6 +638,7 @@
       const cx = col * colW + colW / 2;
       const cy = Math.min(banY - 18, Math.max(candidate.y + 18, candidate.y + candidate.h / 2));
       bursts.push({ x: cx, y: cy, r: 8, maxR: colW * 0.42, alpha: 0.95, color: candidate.c1 });
+      floatingScores.push({ x: cx, y: cy - 10, text: `+${gained}`, alpha: 1 });
 
       updateHud();
     }
@@ -729,6 +772,25 @@
         ctx.restore();
       }
 
+      for (let i = floatingScores.length - 1; i >= 0; i--) {
+        const f = floatingScores[i];
+        f.y -= 68 * dt;
+        f.alpha -= 1.8 * dt;
+        if (f.alpha <= 0) {
+          floatingScores.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 20px system-ui';
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(f.text, f.x, f.y);
+        ctx.restore();
+      }
+
       if (state === 'countdown') {
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.fillRect(0, 0, w, h);
@@ -743,6 +805,7 @@
 
     document.getElementById('startBtn').onclick = startCountdown;
     document.getElementById('retryBtn').onclick = startCountdown;
+    document.getElementById('homeBtn').onclick = goHome;
     document.getElementById('openSongsBtn').onclick = () => { renderSongs(); document.getElementById('songsModal').classList.add('open'); };
     document.getElementById('closeSongsBtn').onclick = () => document.getElementById('songsModal').classList.remove('open');
     document.getElementById('localAudioInput').onchange = (e) => {
