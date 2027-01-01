@@ -90,9 +90,7 @@
       opacity: 0;
       transition: opacity 0.3s ease;
     }
-    .progress-bar-container.visible {
-      opacity: 1;
-    }
+    .progress-bar-container.visible { opacity: 1; }
     .progress-bar-fill {
       height: 100%;
       background: linear-gradient(90deg, var(--tile-c1), #10b981);
@@ -101,12 +99,7 @@
     }
     .hud-group { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .brand { gap: 5px; }
-    .brand-title {
-      font-weight: 900;
-      letter-spacing: 0.7px;
-      font-size: 13px;
-      color: var(--text-main);
-    }
+    .brand-title { font-weight: 900; letter-spacing: 0.7px; font-size: 13px; color: var(--text-main); }
     .flag {
       display: inline-flex;
       align-items: center;
@@ -125,7 +118,7 @@
     }
     .pill-score { border-color: rgba(59, 130, 246, 0.55); color: #bfdbfe; }
     .pill-best { border-color: rgba(251, 191, 36, 0.55); color: #fde047; }
-    
+
     button {
       background: var(--hud-bg);
       color: var(--text-main);
@@ -135,6 +128,7 @@
       cursor: pointer;
       font-weight: 600;
       font-size: 12px;
+      touch-action: manipulation;
     }
     button.primary {
       background: var(--accent);
@@ -146,13 +140,9 @@
     }
     button.secondary { background: var(--border-color); }
 
-    .board-wrap {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-    }
+    .board-wrap { position: relative; flex: 1; overflow: hidden; }
     canvas { width: 100%; height: 100%; display: block; touch-action: none; background: var(--bg-color); }
-    
+
     .screen-view {
       position: absolute;
       inset: 0;
@@ -165,10 +155,10 @@
       text-align: center;
       z-index: 30;
       gap: 14px;
-      transition: opacity 0.2s ease;
+      pointer-events: auto;
     }
-    .screen-view.hidden { display: none !important; opacity: 0; pointer-events: none; }
-    
+    .screen-view.hidden { display: none !important; pointer-events: none; }
+
     .hero-card {
       width: 100%;
       max-width: 360px;
@@ -257,12 +247,7 @@
       border-radius: 9px;
       margin-bottom: 5px;
     }
-    .entertainment-note {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 6px;
-      opacity: 0.85;
-    }
+    .entertainment-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; opacity: 0.85; }
   </style>
 </head>
 <body>
@@ -301,21 +286,19 @@
     <div class="board-wrap">
       <canvas id="gameCanvas"></canvas>
 
-      <!-- VIEW 1: WELCOME SCREEN -->
       <div id="welcomeScreen" class="screen-view">
         <div class="hero-card">
           <h2 data-i18n="welcomeTitle">بخێرهاتی!</h2>
           <p data-i18n="welcomeDesc">ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.</p>
           <button class="primary" id="continueFromWelcomeBtn" data-i18n="continue">بەردەوام بە</button>
           <div class="credits-bar">
-            <span data-i18n="creditStudio">دیزاین و یاری: KURDISH</span>
+            <span data-i18n="creditStudio">یاری: KURDISH</span>
             <span data-i18n="creditPlayer">یاریزان: <strong id="welcomePlayerLabel">یاریزان</strong></span>
           </div>
           <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
         </div>
       </div>
 
-      <!-- VIEW 2: PLAYER NAME SCREEN -->
       <div id="nameScreen" class="screen-view hidden">
         <div class="hero-card">
           <h2 data-i18n="enterName">ناڤێ خۆ بنڤیسە</h2>
@@ -326,7 +309,6 @@
         <div class="leaderboard" id="leaderboardEl"></div>
       </div>
 
-      <!-- VIEW 3: SONG SELECTOR SCREEN -->
       <div id="songSelectScreen" class="screen-view hidden">
         <div class="hero-card">
           <h2 data-i18n="selectSong">سترانەکێ هەلبژێرە</h2>
@@ -337,14 +319,13 @@
           </label>
           <div class="song-list-container" id="songListEl"></div>
           <div class="credits-bar">
-            <span data-i18n="creditStudio">دیزاین و یاری: KURDISH</span>
+            <span data-i18n="creditStudio">یاری: KURDISH</span>
             <span id="songSelectPlayerLabel">یاریزان</span>
           </div>
           <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
         </div>
       </div>
 
-      <!-- VIEW 4: PAUSE OVERLAY -->
       <div id="pauseOverlay" class="screen-view hidden">
         <div class="hero-card">
           <h2 data-i18n="pausedTitle">یاری یا ڕاوەستیایە</h2>
@@ -355,7 +336,6 @@
         </div>
       </div>
 
-      <!-- VIEW 5: LEVEL COMPLETE OVERLAY -->
       <div id="levelCompleteOverlay" class="screen-view hidden">
         <div class="hero-card">
           <h2 id="levelCompleteTitle">تە قۆناغ تێپەڕاند!</h2>
@@ -366,7 +346,6 @@
         </div>
       </div>
 
-      <!-- VIEW 6: GAME OVER OVERLAY -->
       <div id="endOverlay" class="screen-view hidden">
         <div class="hero-card">
           <h2 id="endTitle" data-i18n="gameOver">دوماهیا یارییێ</h2>
@@ -382,14 +361,12 @@
     </div>
   </div>
 
-  <!-- SETTINGS MODAL -->
   <div id="settingsModal" class="modal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <strong data-i18n="settingsTitle">سێتینگ (Settings)</strong>
         <button id="closeSettingsBtn" data-i18n="close">داخستن</button>
       </div>
-
       <div style="margin-bottom: 15px;">
         <label style="display: block; margin-bottom: 5px; font-weight: bold;" data-i18n="languageLabel">زمان:</label>
         <select id="langSelect" style="width: 100%; padding: 8px; border-radius: 6px; background: var(--app-bg); color: var(--text-main);">
@@ -398,7 +375,6 @@
           <option value="en">ئینگلیزی (English)</option>
         </select>
       </div>
-
       <div style="margin-bottom: 15px;">
         <label style="display: block; margin-bottom: 5px; font-weight: bold;" data-i18n="themeLabel">رەنگێ یاریێ:</label>
         <div style="display: flex; gap: 10px;">
@@ -407,10 +383,7 @@
           <button class="theme-btn" data-theme="red" style="flex: 1; background: #7f1d1d; color: #fff;">سور</button>
         </div>
       </div>
-
-      <p class="entertainment-note" style="margin-top: 15px;" data-i18n="entertainmentNote">
-        ⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.
-      </p>
+      <p class="entertainment-note" style="margin-top: 15px;" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
     </div>
   </div>
 
@@ -434,104 +407,44 @@
 ];
     const TRANSLATIONS = {
       ku: {
-        brand: 'KURDISH',
-        score: 'خاڵ',
-        top: 'لۆتکە',
-        level: 'قۆناغ',
-        targetScore: 'ئارمانج',
-        welcomeTitle: 'بخێرهاتی!',
-        welcomeDesc: 'ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.',
-        continue: 'بەردەوام بە',
-        enterName: 'ناڤێ خۆ بنڤیسە',
-        saveAndStart: 'سەیڤ بکە',
-        gameOver: 'دوماهیا یارییێ',
-        home: '🏠 Home',
-        close: 'داخستن',
-        uploadLocal: 'بارکرنا فایلێ mp3:',
-        settingsTitle: 'سێتینگ (Settings)',
-        languageLabel: 'زمان:',
-        themeLabel: 'رەنگێ یاریێ:',
+        brand: 'KURDISH', score: 'خاڵ', top: 'لۆتکە', level: 'قۆناغ', targetScore: 'ئارمانج',
+        welcomeTitle: 'بخێرهاتی!', welcomeDesc: 'ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.',
+        continue: 'بەردەوام بە', enterName: 'ناڤێ خۆ بنڤیسە', saveAndStart: 'سەیڤ بکە',
+        gameOver: 'دوماهیا یارییێ', home: '🏠 Home', close: 'داخستن', uploadLocal: 'بارکرنا فایلێ mp3:',
+        settingsTitle: 'سێتینگ (Settings)', languageLabel: 'زمان:', themeLabel: 'رەنگێ یاریێ:',
         entertainmentNote: '⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.',
-        selectSong: 'سترانەکێ هەلبژێرە',
-        selectSongDesc: 'هەمی لێدانەک د هەمى ئاستان دا ب 4 خالان دهێتە هژمارتن.',
-        pausedTitle: 'یاری یا ڕاوەستیایە',
-        resume: 'بەردەوام بە',
-        restart: 'دووبارە پێکێشە',
-        nextLevel: 'قۆناغا دیڤدا',
-        creditStudio: 'یاری: KURDISH',
-        creditPlayer: 'یاریزان:'
+        selectSong: 'سترانەکێ هەلبژێرە', selectSongDesc: 'هەمی لێدانەک د هەمی ئاستان دا ب 4 خالان دهێتە هژمارتن.',
+        pausedTitle: 'یاری یا ڕاوەستیایە', resume: 'بەردەوام بە', restart: 'دووبارە پێکێشە',
+        nextLevel: 'قۆناغا دیڤدا', creditStudio: 'یاری: KURDISH', creditPlayer: 'یاریزان:'
       },
       ar: {
-        brand: 'KURDISH',
-        score: 'النقاط',
-        top: 'الأعلى',
-        level: 'المرحلة',
-        targetScore: 'الهدف',
-        welcomeTitle: 'أهلاً بك!',
-        welcomeDesc: 'هذه اللعبة مصممة للترفيه فقط.',
-        continue: 'متابعة',
-        enterName: 'أدخل اسمك',
-        saveAndStart: 'حفظ والبدء',
-        gameOver: 'نهاية اللعبة',
-        home: '🏠 الرئيسية',
-        close: 'إغلاق',
-        uploadLocal: 'تحميل ملف mp3:',
-        settingsTitle: 'الإعدادات (Settings)',
-        languageLabel: 'اللغة:',
-        themeLabel: 'لون اللعبة:',
+        brand: 'KURDISH', score: 'النقاط', top: 'الأعلى', level: 'المرحلة', targetScore: 'الهدف',
+        welcomeTitle: 'أهلاً بك!', welcomeDesc: 'هذه اللعبة مصممة للترفيه فقط.',
+        continue: 'متابعة', enterName: 'أدخل اسمك', saveAndStart: 'حفظ والبدء',
+        gameOver: 'نهاية اللعبة', home: '🏠 الرئيسية', close: 'إغلاق', uploadLocal: 'تحميل ملف mp3:',
+        settingsTitle: 'الإعدادات (Settings)', languageLabel: 'اللغة:', themeLabel: 'لون اللعبة:',
         entertainmentNote: '⚠️ ملاحظة: هذه اللعبة للترفيه فقط.',
-        selectSong: 'اختر أغنية',
-        selectSongDesc: 'كل ضغطة تحتسب 4 نقاط.',
-        pausedTitle: 'اللعبة متوقفة',
-        resume: 'متابعة',
-        restart: 'إعادة اللعب',
-        nextLevel: 'المرحلة التالية',
-        creditStudio: 'اللعبة: KURDISH',
-        creditPlayer: 'اللاعب:'
+        selectSong: 'اختر أغنية', selectSongDesc: 'كل ضغطة تحتسب 4 نقاط.',
+        pausedTitle: 'اللعبة متوقفة', resume: 'متابعة', restart: 'إعادة اللعب',
+        nextLevel: 'المرحلة التالية', creditStudio: 'اللعبة: KURDISH', creditPlayer: 'اللاعب:'
       },
       en: {
-        brand: 'KURDISH',
-        score: 'Score',
-        top: 'Top',
-        level: 'Level',
-        targetScore: 'Target',
-        welcomeTitle: 'Welcome!',
-        welcomeDesc: 'This game is made purely for entertainment.',
-        continue: 'Continue',
-        enterName: 'Enter your name',
-        saveAndStart: 'Save & Start',
-        gameOver: 'Game Over',
-        home: '🏠 Home',
-        close: 'Close',
-        uploadLocal: 'Upload mp3 file:',
-        settingsTitle: 'Settings',
-        languageLabel: 'Language:',
-        themeLabel: 'Game Color:',
+        brand: 'KURDISH', score: 'Score', top: 'Top', level: 'Level', targetScore: 'Target',
+        welcomeTitle: 'Welcome!', welcomeDesc: 'This game is made purely for entertainment.',
+        continue: 'Continue', enterName: 'Enter your name', saveAndStart: 'Save & Start',
+        gameOver: 'Game Over', home: '🏠 Home', close: 'Close', uploadLocal: 'Upload mp3 file:',
+        settingsTitle: 'Settings', languageLabel: 'Language:', themeLabel: 'Game Color:',
         entertainmentNote: '⚠️ Note: This game is for entertainment only.',
-        selectSong: 'Select a Song',
-        selectSongDesc: 'Every hit equals 4 points.',
-        pausedTitle: 'Game Paused',
-        resume: 'Resume',
-        restart: 'Restart',
-        nextLevel: 'Next Level',
-        creditStudio: 'Game: KURDISH',
-        creditPlayer: 'Player:'
+        selectSong: 'Select a Song', selectSongDesc: 'Every hit equals 4 points.',
+        pausedTitle: 'Game Paused', resume: 'Resume', restart: 'Restart',
+        nextLevel: 'Next Level', creditStudio: 'Game: KURDISH', creditPlayer: 'Player:'
       }
     };
 
-    const COLS = 4;
-    const MAX_LEVEL = 30;
-    const POINTS_PER_HIT = 4;
-    const BASE_TARGET = 800;
-    const SCORE_STEP = 200;
-
-    const LB_KEY = 'kurdish_mpt_lb_v2';
-    const SPEED_KEY = 'kurdish_mpt_speed_v2';
-    const PLAYER_NAME_KEY = 'kurdish_mpt_player_name_v2';
-    const TOP_BALL_KEY = 'kurdish_mpt_top_balls_v2';
-    const WELCOME_SEEN_KEY = 'kurdish_mpt_welcome_seen_v2';
-    const LANG_KEY = 'kurdish_mpt_lang_v2';
-    const THEME_KEY = 'kurdish_mpt_theme_v2';
+    const COLS = 4, MAX_LEVEL = 30, POINTS_PER_HIT = 4, BASE_TARGET = 800, SCORE_STEP = 200;
+    const LB_KEY = 'kurdish_mpt_lb_v2', SPEED_KEY = 'kurdish_mpt_speed_v2', PLAYER_NAME_KEY = 'kurdish_mpt_player_name_v2';
+    const TOP_BALL_KEY = 'kurdish_mpt_top_balls_v2', WELCOME_SEEN_KEY = 'kurdish_mpt_welcome_seen_v2';
+    const LANG_KEY = 'kurdish_mpt_lang_v2', THEME_KEY = 'kurdish_mpt_theme_v2';
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -540,30 +453,32 @@
     audio.preload = 'metadata';
     audio.crossOrigin = 'anonymous';
 
-    let audioCtx = null;
-    let analyser = null;
-    let freqData = null;
-    let beatCooldown = 0;
-    let prevBass = 0;
-
-    let currentLang = localStorage.getItem(LANG_KEY) || 'ku';
-    let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
-
+    let audioCtx = null, analyser = null, freqData = null, beatCooldown = 0, prevBass = 0;
+    let currentLang = safeStorageGet(LANG_KEY) || 'ku';
+    let currentTheme = safeStorageGet(THEME_KEY) || 'dark';
     let playerName = loadPlayerName();
     let topBallHits = loadTopBallHits();
     let currentSong = SONGS[0];
-    let tiles = [];
-    let bursts = [];
-    let score = 0;
-    let hits = 0;
-    let level = 1;
-    let state = 'idle';
-    let countdownVal = 3;
-    let countdownTimer = null;
-    let lastTime = 0;
-    let spawnTimer = 0;
-    let nextTileId = 1;
+    let tiles = [], bursts = [], score = 0, hits = 0, level = 1, state = 'idle';
+    let countdownVal = 3, countdownTimer = null, lastTime = 0, spawnTimer = 0, nextTileId = 1;
     let savedSpeedProfile = loadSpeedProfile();
+
+    function safeStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+    function safeStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+    function safeShowScreen(screenId) {
+      document.querySelectorAll('.screen-view').forEach(s => {
+        s.classList.add('hidden');
+        s.style.display = 'none';
+      });
+      const el = document.getElementById(screenId);
+      if (el) {
+        el.classList.remove('hidden');
+        el.style.display = 'flex';
+      }
+      const progressContainer = document.getElementById('levelProgressContainer');
+      if (progressContainer) progressContainer.classList.toggle('visible', screenId === 'gameCanvas');
+    }
 
     function syncPlayerLabels() {
       const label = playerName || 'یاریزان';
@@ -573,13 +488,11 @@
 
     function setLanguage(lang) {
       currentLang = lang;
-      localStorage.setItem(LANG_KEY, lang);
+      safeStorageSet(LANG_KEY, lang);
       document.documentElement.dir = lang === 'en' ? 'ltr' : 'rtl';
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) {
-          el.textContent = TRANSLATIONS[lang][key];
-        }
+        if (TRANSLATIONS[lang] && TRANSLATIONS[lang][key]) el.textContent = TRANSLATIONS[lang][key];
       });
       syncPlayerLabels();
       updateHud();
@@ -587,37 +500,20 @@
 
     function setTheme(theme) {
       currentTheme = theme;
-      localStorage.setItem(THEME_KEY, theme);
-      document.body.className = '';
-      if (theme !== 'dark') {
-        document.body.classList.add(`theme-${theme}`);
-      }
+      safeStorageSet(THEME_KEY, theme);
+      document.body.className = theme === 'dark' ? '' : `theme-${theme}`;
     }
 
-    function loadTopBallHits() {
-      try { return parseInt(localStorage.getItem(TOP_BALL_KEY) || '0', 10); } catch { return 0; }
-    }
-    function saveTopBallHits(val) {
-      topBallHits = val;
-      try { localStorage.setItem(TOP_BALL_KEY, String(val)); } catch {}
-    }
-    function loadPlayerName() {
-      try { return (localStorage.getItem(PLAYER_NAME_KEY) || '').trim(); } catch { return ''; }
-    }
-    function savePlayerName(name) {
-      playerName = name.trim();
-      try { localStorage.setItem(PLAYER_NAME_KEY, playerName); } catch {}
-      syncPlayerLabels();
-    }
-
+    function loadTopBallHits() { return parseInt(safeStorageGet(TOP_BALL_KEY) || '0', 10) || 0; }
+    function saveTopBallHits(val) { topBallHits = val; safeStorageSet(TOP_BALL_KEY, String(val)); }
+    function loadPlayerName() { return (safeStorageGet(PLAYER_NAME_KEY) || '').trim(); }
+    function savePlayerName(name) { playerName = name.trim(); safeStorageSet(PLAYER_NAME_KEY, playerName); syncPlayerLabels(); }
     nameInput.value = playerName;
 
-    function loadSpeedProfile() {
-      try { return JSON.parse(localStorage.getItem(SPEED_KEY) || '{}'); } catch { return {}; }
-    }
+    function loadSpeedProfile() { try { return JSON.parse(safeStorageGet(SPEED_KEY) || '{}'); } catch { return {}; } }
     function saveSpeedProfile(lvl, rawSpeed) {
       savedSpeedProfile = { songId: currentSong.id, level: lvl, rawSpeed, updatedAt: Date.now() };
-      try { localStorage.setItem(SPEED_KEY, JSON.stringify(savedSpeedProfile)); } catch {}
+      safeStorageSet(SPEED_KEY, JSON.stringify(savedSpeedProfile));
     }
 
     function initAudioAnalyser() {
@@ -644,57 +540,37 @@
       prevBass = bass;
       const tempoMultiplier = Math.max(0.6, 1.4 - (level * 0.02));
       const minGap = Math.max(0.15, (0.42 - level * 0.007) * tempoMultiplier);
-      if (beatCooldown <= 0 && bass > 135 && delta > 14) {
-        beatCooldown = minGap;
-        return true;
-      }
+      if (beatCooldown <= 0 && bass > 135 && delta > 14) { beatCooldown = minGap; return true; }
       return false;
     }
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
+      canvas.width = Math.max(1, rect.width * dpr);
+      canvas.height = Math.max(1, rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener('resize', resize);
     resize();
 
-    function getLevelTarget(lvl) {
-      return BASE_TARGET + (lvl - 1) * SCORE_STEP;
-    }
-
+    function getLevelTarget(lvl) { return BASE_TARGET + (lvl - 1) * SCORE_STEP; }
     function getPhase(lvl) {
       const clamped = Math.max(1, Math.min(MAX_LEVEL, lvl));
       const baseLine = getLevelTarget(clamped);
-      const scaledSpeed = 240 + (baseLine - 800) * 0.075;
-      return { speed: scaledSpeed, baseLine };
+      return { speed: 240 + (baseLine - 800) * 0.075, baseLine };
     }
 
     function updateHud() {
       document.getElementById('scoreEl').textContent = score;
       document.getElementById('topBallHitsEl').textContent = topBallHits;
       document.getElementById('levelEl').textContent = Math.min(MAX_LEVEL, level);
-
       const target = getLevelTarget(level);
       document.getElementById('targetScoreEl').textContent = target;
-
       const progress = Math.min(100, Math.floor((score / target) * 100));
       document.getElementById('levelProgressBar').style.width = progress + '%';
-
       const statusText = currentLang === 'en' ? 'Progress' : currentLang === 'ar' ? 'التقدم' : 'پێشکەڤتن';
       document.getElementById('levelProgressText').textContent = `${statusText}: ${progress}%`;
-    }
-
-    function showScreen(screenId) {
-      document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
-      const el = document.getElementById(screenId);
-      if (el) el.classList.remove('hidden');
-
-      const progressContainer = document.getElementById('levelProgressContainer');
-      if (screenId === 'gameCanvas') progressContainer.classList.add('visible');
-      else progressContainer.classList.remove('visible');
     }
 
     function selectSongAndStart(song) {
@@ -711,19 +587,15 @@
       SONGS.forEach((s) => {
         const div = document.createElement('div');
         div.className = 'song-item' + (s.id === currentSong.id ? ' active' : '');
-        div.innerHTML = `
-          <div>
-            <strong>${s.title}</strong>
-            <div style="font-size:12px;color:#9aa4bd;">${s.artist}</div>
-          </div>
-        `;
+        div.innerHTML = `<div><strong>${s.title}</strong><div style="font-size:12px;color:#9aa4bd;">${s.artist}</div></div>`;
         div.onclick = () => selectSongAndStart(s);
         list.appendChild(div);
       });
     }
 
     function loadLeaderboard() {
-      const raw = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+      let raw = [];
+      try { raw = JSON.parse(safeStorageGet(LB_KEY) || '[]'); } catch {}
       const map = new Map();
       raw.forEach((row) => {
         const key = `${row.player || 'یاریزان'}::${row.songId}`;
@@ -734,18 +606,14 @@
       const el = document.getElementById('leaderboardEl');
       if (!sorted.length) { el.innerHTML = ''; return; }
       el.innerHTML = '<div style="font-size:12px;margin-bottom:4px;">باشترین خاڵان</div>' +
-        sorted.map((r, i) => `
-          <div class="lb-row">
-            <span>#${i + 1} ${r.player || 'یاریزان'} — ${r.title}</span>
-            <strong>${r.score}</strong>
-          </div>
-        `).join('');
+        sorted.map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.player || 'یاریزان'} — ${r.title}</span><strong>${r.score}</strong></div>`).join('');
     }
 
     function saveScore() {
-      const raw = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+      let raw = [];
+      try { raw = JSON.parse(safeStorageGet(LB_KEY) || '[]'); } catch {}
       raw.push({ player: playerName || 'یاریزان', songId: currentSong.id, title: currentSong.title, score });
-      localStorage.setItem(LB_KEY, JSON.stringify(raw));
+      safeStorageSet(LB_KEY, JSON.stringify(raw));
       loadLeaderboard();
     }
 
@@ -753,12 +621,7 @@
       const h = canvas.clientHeight;
       const tileH = Math.max(140, h * 0.32);
       const col = Math.floor(Math.random() * COLS);
-      const palettes = [
-        ['#38bdf8', '#2563eb'],
-        ['#a855f7', '#6366f1'],
-        ['#10b981', '#0d9488'],
-        ['#f59e0b', '#ea580c']
-      ];
+      const palettes = [['#38bdf8', '#2563eb'], ['#a855f7', '#6366f1'], ['#10b981', '#0d9488'], ['#f59e0b', '#ea580c']];
       const [c1, c2] = palettes[col % palettes.length];
       tiles.push({ id: nextTileId++, col, y: -tileH, h: tileH, hit: false, c1, c2 });
     }
@@ -766,34 +629,21 @@
     function startCountdown() {
       savePlayerName(nameInput.value || playerName || 'یاریزان');
       nameInput.value = playerName;
-
-      showScreen('gameCanvas');
+      safeShowScreen('gameCanvas');
       if (countdownTimer) clearInterval(countdownTimer);
-      score = 0;
-      hits = 0;
+      score = 0; hits = 0;
       level = (savedSpeedProfile && savedSpeedProfile.songId === currentSong.id && savedSpeedProfile.level)
-        ? Math.min(MAX_LEVEL, Math.max(1, savedSpeedProfile.level))
-        : 1;
-      tiles = [];
-      bursts = [];
-      spawnTimer = 0;
-      prevBass = 0;
-      beatCooldown = 0;
-      state = 'countdown';
-      countdownVal = 3;
+        ? Math.min(MAX_LEVEL, Math.max(1, savedSpeedProfile.level)) : 1;
+      tiles = []; bursts = []; spawnTimer = 0; prevBass = 0; beatCooldown = 0;
+      state = 'countdown'; countdownVal = 3;
       updateHud();
-      audio.src = currentSong.url;
-      audio.currentTime = 0;
-
+      audio.src = currentSong.url; audio.currentTime = 0;
       countdownTimer = setInterval(() => {
         countdownVal -= 1;
         if (countdownVal <= 0) {
-          clearInterval(countdownTimer);
-          countdownTimer = null;
-          state = 'playing';
-          spawnTile();
-          initAudioAnalyser();
-          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          clearInterval(countdownTimer); countdownTimer = null;
+          state = 'playing'; spawnTile();
+          try { initAudioAnalyser(); if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {}); } catch {}
           audio.play().catch(() => {});
         }
       }, 1000);
@@ -809,24 +659,11 @@
       document.getElementById('endPlayerLabel').textContent = `یاریزان: ${playerName || 'یاریزان'}`;
       document.getElementById('endReason').textContent = reason;
       document.getElementById('endStats').textContent = `خاڵ: ${score} | قۆناغ: ${level}/${MAX_LEVEL}`;
-      showScreen('endOverlay');
+      safeShowScreen('endOverlay');
     }
 
-    function pauseGame() {
-      if (state === 'playing') {
-        state = 'paused';
-        audio.pause();
-        showScreen('pauseOverlay');
-      }
-    }
-
-    function resumeGame() {
-      if (state === 'paused') {
-        state = 'playing';
-        showScreen('gameCanvas');
-        audio.play().catch(() => {});
-      }
-    }
+    function pauseGame() { if (state === 'playing') { state = 'paused'; audio.pause(); safeShowScreen('pauseOverlay'); } }
+    function resumeGame() { if (state === 'paused') { state = 'playing'; safeShowScreen('gameCanvas'); audio.play().catch(() => {}); } }
 
     function completeLevel() {
       if (state !== 'playing') return;
@@ -834,42 +671,20 @@
       audio.pause();
       const titleEl = document.getElementById('levelCompleteTitle');
       const textEl = document.getElementById('levelCompleteText');
-      if (currentLang === 'en') {
-        titleEl.textContent = 'Level Passed!';
-        textEl.textContent = `You passed Stage ${level}! Moving to Stage ${level + 1}.`;
-      } else if (currentLang === 'ar') {
-        titleEl.textContent = 'تم اجتياز المرحلة!';
-        textEl.textContent = `لقد تجاوزت المرحلة ${level}! الانتقال إلى المرحلة ${level + 1}.`;
-      } else {
-        titleEl.textContent = 'تە قۆناغ تێپەڕاند!';
-        textEl.textContent = `تە قۆناغا ${level} تێپەڕاند! دچینە سەر قۆناغا ${level + 1}.`;
-      }
-      showScreen('levelCompleteOverlay');
+      if (currentLang === 'en') { titleEl.textContent = 'Level Passed!'; textEl.textContent = `You passed Stage ${level}! Moving to Stage ${level + 1}.`; }
+      else if (currentLang === 'ar') { titleEl.textContent = 'تم اجتياز المرحلة!'; textEl.textContent = `لقد تجاوزت المرحلة ${level}! الانتقال إلى المرحلة ${level + 1}.`; }
+      else { titleEl.textContent = 'تە قۆناغ تێپەڕاند!'; textEl.textContent = `تە قۆناغا ${level} تێپەڕاند! دچینە سەر قۆناغا ${level + 1}.`; }
+      safeShowScreen('levelCompleteOverlay');
     }
 
     function handleColInput(col) {
       if (state !== 'playing') return;
-      const h = canvas.clientHeight;
-      const w = canvas.clientWidth;
-      const colW = w / COLS;
-      const banY = h * 0.92;
+      const h = canvas.clientHeight, w = canvas.clientWidth, colW = w / COLS, banY = h * 0.92;
       const candidate = tiles.find((t) => !t.hit && t.col === col && t.y + t.h >= h * 0.35 && t.y <= banY);
-      if (!candidate) {
-        endGame('لێدان د جهێ خەلەت دا بوو!');
-        return;
-      }
-
-      candidate.hit = true;
-      score += POINTS_PER_HIT;
-      hits += 1;
-
+      if (!candidate) { endGame('لێدان د جهێ خەلەت دا بوو!'); return; }
+      candidate.hit = true; score += POINTS_PER_HIT; hits += 1;
       if (hits > topBallHits) saveTopBallHits(hits);
-
-      const targetScore = getLevelTarget(level);
-      if (score >= targetScore) {
-        completeLevel();
-      }
-
+      if (score >= getLevelTarget(level)) completeLevel();
       const cx = col * colW + colW / 2;
       const cy = Math.min(banY - 18, Math.max(candidate.y + 18, candidate.y + candidate.h / 2));
       bursts.push({ x: cx, y: cy, r: 8, maxR: colW * 0.42, alpha: 0.95, color: candidate.c1 });
@@ -878,14 +693,9 @@
 
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      if (y >= rect.height * 0.92) {
-        endGame('لێدان د هەرێما قەدەغە دا بوو!');
-        return;
-      }
-      const col = Math.min(COLS - 1, Math.max(0, Math.floor((x / rect.width) * COLS)));
-      handleColInput(col);
+      const x = e.clientX - rect.left, y = e.clientY - rect.top;
+      if (y >= rect.height * 0.92) { endGame('لێدان د هەرێما قەدەغە دا بوو!'); return; }
+      handleColInput(Math.min(COLS - 1, Math.max(0, Math.floor((x / rect.width) * COLS))));
     });
 
     window.addEventListener('keydown', (e) => {
@@ -909,177 +719,103 @@
     function loop(now) {
       const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
       lastTime = now;
-
-      const w = canvas.clientWidth;
-      const h = canvas.clientHeight;
-      const colW = w / COLS;
-      const decisionY = h * 0.82;
-      const banY = h * 0.92;
-
+      const w = canvas.clientWidth, h = canvas.clientHeight, colW = w / COLS, decisionY = h * 0.82, banY = h * 0.92;
       ctx.clearRect(0, 0, w, h);
       for (let i = 1; i < COLS; i++) {
         ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--border-color');
-        ctx.beginPath();
-        ctx.moveTo(i * colW, 0);
-        ctx.lineTo(i * colW, h);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i * colW, 0); ctx.lineTo(i * colW, h); ctx.stroke();
       }
-
-      ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
-      ctx.fillRect(0, banY, w, h - banY);
-      ctx.fillStyle = '#ef4444';
-      ctx.font = 'bold 12px system-ui';
-      ctx.textAlign = 'center';
-
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.16)'; ctx.fillRect(0, banY, w, h - banY);
+      ctx.fillStyle = '#ef4444'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
       const noTapText = currentLang === 'en' ? 'NO TAP HERE' : currentLang === 'ar' ? 'ممنوع اللمس هنا' : 'ل ڤێرێ لێ نەدە';
       ctx.fillText(`🚫 ${noTapText}`, w / 2, banY + 20);
-
-      ctx.strokeStyle = '#ef4444';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, decisionY);
-      ctx.lineTo(w, decisionY);
-      ctx.stroke();
+      ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, decisionY); ctx.lineTo(w, decisionY); ctx.stroke();
 
       if (state === 'playing') {
         const phase = getPhase(level);
         spawnTimer += dt;
         const fallbackInterval = Math.max(0.24, 0.72 - level * 0.015);
-        const beatHit = detectBeat(dt);
-        if (beatHit || spawnTimer >= fallbackInterval) {
-          spawnTimer = 0;
-          spawnTile();
-        }
+        if (detectBeat(dt) || spawnTimer >= fallbackInterval) { spawnTimer = 0; spawnTile(); }
         for (const t of tiles) {
           t.y += phase.speed * dt;
-          if (!t.hit && t.y > h) {
-            endGame('بلۆکەک بێ لێدان دەرباز بوو!');
-            break;
-          }
+          if (!t.hit && t.y > h) { endGame('بلۆکەک بێ لێدان دەرباز بوو!'); break; }
         }
         tiles = tiles.filter((t) => !t.hit && t.y <= h + 120);
       }
 
       for (const t of tiles) {
         if (t.hit) continue;
-        const x = t.col * colW + 8;
-        const tileW = colW - 16;
+        const x = t.col * colW + 8, tileW = colW - 16;
         const grad = ctx.createLinearGradient(x, t.y, x, t.y + t.h);
-        grad.addColorStop(0, t.c1);
-        grad.addColorStop(1, t.c2);
-
-        ctx.save();
-        ctx.fillStyle = grad;
-        drawRoundedRect(x, t.y, tileW, t.h, 12);
-        ctx.fill();
-        ctx.restore();
+        grad.addColorStop(0, t.c1); grad.addColorStop(1, t.c2);
+        ctx.save(); ctx.fillStyle = grad; drawRoundedRect(x, t.y, tileW, t.h, 12); ctx.fill(); ctx.restore();
       }
 
       for (let i = bursts.length - 1; i >= 0; i--) {
-        const b = bursts[i];
-        b.r += 160 * dt;
-        b.alpha -= 2.6 * dt;
+        const b = bursts[i]; b.r += 160 * dt; b.alpha -= 2.6 * dt;
         if (b.alpha <= 0) { bursts.splice(i, 1); continue; }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, b.alpha);
-        ctx.beginPath();
+        ctx.save(); ctx.globalAlpha = Math.max(0, b.alpha); ctx.beginPath();
         ctx.arc(b.x, b.y, Math.min(b.maxR, b.r), 0, Math.PI * 2);
-        ctx.strokeStyle = '#fff';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
       }
 
       if (state === 'countdown') {
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 72px system-ui';
-        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff'; ctx.font = 'bold 72px system-ui'; ctx.textAlign = 'center';
         ctx.fillText(String(countdownVal), w / 2, h / 2);
       }
-
       requestAnimationFrame(loop);
     }
 
     document.getElementById('openSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('open');
     document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.remove('open');
-
-    document.getElementById('langSelect').onchange = (e) => {
-      setLanguage(e.target.value);
-      loadLeaderboard();
-    };
-
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.onclick = () => setTheme(btn.getAttribute('data-theme'));
-    });
+    document.getElementById('langSelect').onchange = (e) => { setLanguage(e.target.value); loadLeaderboard(); };
+    document.querySelectorAll('.theme-btn').forEach(btn => { btn.onclick = () => setTheme(btn.getAttribute('data-theme')); });
 
     document.getElementById('continueFromWelcomeBtn').onclick = () => {
-      localStorage.setItem(WELCOME_SEEN_KEY, 'true');
-      showScreen('nameScreen');
+      safeStorageSet(WELCOME_SEEN_KEY, 'true');
+      safeShowScreen('nameScreen');
     };
 
     document.getElementById('saveNameBtn').onclick = () => {
-      if (!nameInput.value.trim()) return;
-      savePlayerName(nameInput.value);
-      loadLeaderboard();
-      renderSongs();
-      showScreen('songSelectScreen');
+      const val = (nameInput.value || '').trim() || 'RAZVAN';
+      savePlayerName(val);
+      try { loadLeaderboard(); } catch {}
+      try { renderSongs(); } catch {}
+      safeShowScreen('songSelectScreen');
     };
 
     document.getElementById('retryBtn').onclick = () => {
-      audio.pause();
-      audio.currentTime = 0;
-      updateHud();
-      loadLeaderboard();
-      showScreen('nameScreen');
+      audio.pause(); audio.currentTime = 0; updateHud(); loadLeaderboard(); safeShowScreen('nameScreen');
     };
 
     document.getElementById('localAudioInput').onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      selectSongAndStart({
-        id: 'local-' + Date.now(),
-        title: file.name,
-        artist: 'فایلێ ناوخۆیی',
-        url: URL.createObjectURL(file)
-      });
+      selectSongAndStart({ id: 'local-' + Date.now(), title: file.name, artist: 'فایلێ ناوخۆیی', url: URL.createObjectURL(file) });
     };
 
     document.getElementById('pauseBtn').onclick = pauseGame;
     document.getElementById('resumeBtn').onclick = resumeGame;
     document.getElementById('restartBtn').onclick = () => startCountdown();
-    document.getElementById('homeBtn').onclick = () => {
-      state = 'idle';
-      audio.pause();
-      renderSongs();
-      showScreen('songSelectScreen');
-    };
+    document.getElementById('homeBtn').onclick = () => { state = 'idle'; audio.pause(); renderSongs(); safeShowScreen('songSelectScreen'); };
 
     document.getElementById('nextLevelBtn').onclick = () => {
       if (level < MAX_LEVEL) {
-        level += 1;
-        saveSpeedProfile(level, getPhase(level).baseLine);
-        state = 'playing';
-        showScreen('gameCanvas');
-        spawnTile();
-        audio.play().catch(() => {});
+        level += 1; saveSpeedProfile(level, getPhase(level).baseLine);
+        state = 'playing'; safeShowScreen('gameCanvas'); spawnTile(); audio.play().catch(() => {});
       }
     };
-    document.getElementById('levelCompleteHomeBtn').onclick = () => {
-      state = 'idle';
-      audio.pause();
-      renderSongs();
-      showScreen('songSelectScreen');
-    };
+    document.getElementById('levelCompleteHomeBtn').onclick = () => { state = 'idle'; audio.pause(); renderSongs(); safeShowScreen('songSelectScreen'); };
 
     document.getElementById('langSelect').value = currentLang;
     setLanguage(currentLang);
     setTheme(currentTheme);
     loadLeaderboard();
 
-    if (localStorage.getItem(WELCOME_SEEN_KEY) === 'true') showScreen('nameScreen');
-    else showScreen('welcomeScreen');
+    if (safeStorageGet(WELCOME_SEEN_KEY) === 'true') safeShowScreen('nameScreen');
+    else safeShowScreen('welcomeScreen');
     requestAnimationFrame(loop);
   </script>
 </body>
