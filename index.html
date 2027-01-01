@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
-<head>  <meta charset="UTF-8" />
+<head>
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>KURDISH — Magic Piano Tiles</title>
 
@@ -86,6 +87,11 @@
       border-radius: 999px;
       overflow: hidden;
       border: 1px solid var(--border-color);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .progress-bar-container.visible {
+      opacity: 1;
     }
     .progress-bar-fill {
       height: 100%;
@@ -118,7 +124,6 @@
       color: var(--text-main);
     }
     .pill-score { border-color: rgba(59, 130, 246, 0.55); color: #bfdbfe; }
-    .pill-ball { border-color: rgba(52, 211, 153, 0.55); color: #a7f3d0; }
     .pill-best { border-color: rgba(251, 191, 36, 0.55); color: #fde047; }
     
     button {
@@ -207,6 +212,14 @@
       border-radius: 16px;
       padding: 16px;
     }
+    .song-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 60vh;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
     .song-item {
       display: flex;
       align-items: center;
@@ -214,10 +227,18 @@
       padding: 11px 12px;
       border-radius: 12px;
       background: var(--hud-bg);
-      margin-bottom: 8px;
       gap: 8px;
       cursor: pointer;
       border: 1px solid var(--border-color);
+      transition: all 0.2s;
+      text-align: right;
+    }
+    .song-item:hover {
+      border-color: var(--accent);
+    }
+    .song-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.15);
     }
     .leaderboard { width: 100%; max-width: 360px; margin-top: 6px; font-size: 13px; }
     .lb-row {
@@ -242,6 +263,7 @@
     <div class="hud">
       <div class="hud-row">
         <div class="hud-group brand">
+          <button id="pauseBtn" title="Pause" style="padding: 4px 8px; font-size: 14px; background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3);">⏸️</button>
           <span class="flag" aria-label="ئاڵای کوردستان">
             <svg viewBox="0 0 36 24" width="28" height="19">
               <rect width="36" height="8" y="0" fill="#d92626"/>
@@ -254,20 +276,17 @@
         </div>
         <div class="hud-group">
           <span class="pill pill-score"><span data-i18n="score">خاڵ</span>: <span id="scoreEl">0</span></span>
-          <span class="pill pill-ball"><span data-i18n="balls">تۆپ</span>: <span id="ballHitsEl">0</span></span>
           <span class="pill pill-best"><span data-i18n="top">لوتکە</span>: <span id="topBallHitsEl">0</span></span>
-          <button id="openSongsBtn">🎵 <span data-i18n="songs">سترانان</span></button>
-          <button id="openSettingsBtn">⚙️</button>
+          <button id="openSettingsBtn" data-i18n="settings">⚙️</button>
         </div>
       </div>
       <div class="hud-row">
         <div class="hud-group" style="font-size: 11px; color: var(--text-muted); width: 100%; justify-content: space-between;">
           <span><span data-i18n="level">قۆناغ</span>: <span id="levelEl">1</span>/30</span>
-          <span><span data-i18n="combo">کۆمبۆ</span>: <span id="comboEl">0</span></span>
           <span id="levelProgressText">پێشکەڤتن: 0%</span>
         </div>
       </div>
-      <div class="progress-bar-container">
+      <div class="progress-bar-container" id="levelProgressContainer">
         <div id="levelProgressBar" class="progress-bar-fill"></div>
       </div>
     </div>
@@ -296,35 +315,54 @@
         <div class="leaderboard" id="leaderboardEl"></div>
       </div>
 
-      <!-- VIEW 3: GAME OVER OVERLAY -->
+      <!-- VIEW 3: SONG SELECTOR SCREEN (BEFORE PLAYING) -->
+      <div id="songSelectScreen" class="screen-view hidden">
+        <div class="hero-card">
+          <h2 data-i18n="selectSong">سترانەکێ هەلبژێرە</h2>
+          <p style="font-size: 12px; color: var(--text-muted);" data-i18n="selectSongDesc">هەمی لێدانەک د هەمی ئاستان دا ب 2 خالان دهێتە هژمارتن.</p>
+          <label style="font-size:12px; text-align: right; display: block;">
+            <span data-i18n="uploadLocal">بارکرنا فایلێ mp3:</span>
+            <input type="file" id="localAudioInput" accept="audio/*" style="margin-top:4px; width:100%;" />
+          </label>
+          <div class="song-list-container" id="songListEl"></div>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 4: PAUSE OVERLAY -->
+      <div id="pauseOverlay" class="screen-view hidden">
+        <div class="hero-card">
+          <h2 data-i18n="pausedTitle">یاری یا ڕاوەستیایە</h2>
+          <button class="primary" id="resumeBtn" data-i18n="resume">بەردەوام بە</button>
+          <button id="restartBtn" data-i18n="restart">دووبارە پێکێشە</button>
+          <button class="secondary" id="homeBtn" data-i18n="home">🏠 Home</button>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 5: LEVEL COMPLETE OVERLAY -->
+      <div id="levelCompleteOverlay" class="screen-view hidden">
+        <div class="hero-card">
+          <h2 id="levelCompleteTitle">تە قۆناغ تێپەڕاند!</h2>
+          <p id="levelCompleteText" style="font-size: 14px; color: #60a5fa;"></p>
+          <button class="primary" id="nextLevelBtn">قۆناغا دیڤدا</button>
+          <button class="secondary" id="levelCompleteHomeBtn">🏠 Home</button>
+          <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
+        </div>
+      </div>
+
+      <!-- VIEW 6: GAME OVER OVERLAY -->
       <div id="endOverlay" class="screen-view hidden">
         <div class="hero-card">
           <h2 id="endTitle" data-i18n="gameOver">دوماهیا یارییێ</h2>
           <div id="endPlayerLabel" style="color:#93c5fd; font-size:13px;"></div>
-          <div id="endReason" style="color:#fca5a5;"></div>
           <div id="endStats" style="font-size:13px;"></div>
           <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
-            <button class="primary" id="retryBtn" data-i18n="retry">دووبارە لێبدە</button>
-            <button class="secondary" id="nameChangeBtn" data-i18n="home">🏠 Home</button>
+            <button class="primary" id="retryBtn" data-i18n="home">🏠 Home</button>
           </div>
           <p class="entertainment-note" data-i18n="entertainmentNote">⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.</p>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- SONG SELECTOR MODAL -->
-  <div id="songsModal" class="modal">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong data-i18n="songsTitle">لیستا سترانان</strong>
-        <button id="closeSongsBtn" data-i18n="close">داخستن</button>
-      </div>
-      <label style="display:block; margin-bottom:12px; font-size:13px;">
-        <span data-i18n="uploadLocal">بارکرنا فایلێ mp3 ژ مۆبایل/کۆمپیوتەری:</span>
-        <input type="file" id="localAudioInput" accept="audio/*" style="margin-top:6px; width:100%;" />
-      </label>
-      <div id="songListEl"></div>
     </div>
   </div>
 
@@ -354,7 +392,7 @@
         </div>
       </div>
 
-      <p class="entertainment-note" style="margin-top: 15px; font-size: 12px;" data-i18n="entertainmentNote">
+      <p class="entertainment-note" style="margin-top: 15px;" data-i18n="entertainmentNote">
         ⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.
       </p>
     </div>
@@ -382,74 +420,77 @@
       ku: {
         brand: 'KURDISH',
         score: 'خاڵ',
-        balls: 'تۆپ',
-        top: 'لوتکە',
+        top: 'لۆتکە',
         songs: 'سترانان',
         level: 'قۆناغ',
-        combo: 'کۆمبۆ',
         welcomeTitle: 'بخێرهاتی!',
         welcomeDesc: 'ئەڤ یارییە هاتییە دروستکرن ب تنێ بۆ دەمبوراندنێ.',
         continue: 'بەردەوام بە',
         enterName: 'ناڤێ خۆ بنڤیسە',
-        saveAndStart: 'سەیڤ بکە و دەستپێبکە',
+        saveAndStart: 'سەیڤ بکە',
         gameOver: 'دوماهیا یارییێ',
-        retry: 'دووبارە لێبدە',
         home: '🏠 Home',
-        songsTitle: 'لیستا سترانان',
         close: 'داخستن',
-        uploadLocal: 'بارکرنا فایلێ mp3 ژ مۆبایل/کۆمپیوتەری:',
+        uploadLocal: 'بارکرنا فایلێ mp3:',
         settingsTitle: 'سێتینگ (Settings)',
         languageLabel: 'زمان:',
         themeLabel: 'رەنگێ یاریێ:',
-        entertainmentNote: '⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.'
+        entertainmentNote: '⚠️ تێبینی: ئەڤ یارییە ب تنێ بۆ دەمبوراندنێ یە.',
+        selectSong: 'سترانەکێ هەلبژێرە',
+        selectSongDesc: 'هەمی لێدانەک د هەمى ئاستان دا ب 2 خالان دهێتە هژمارتن.',
+        pausedTitle: 'یاری یا ڕاوەستیایە',
+        resume: 'بەردەوام بە',
+        restart: 'دووبارە پێکێشە'
       },
       ar: {
         brand: 'KURDISH',
         score: 'النقاط',
-        balls: 'الكرات',
         top: 'الأعلى',
         songs: 'الأغاني',
         level: 'المرحلة',
-        combo: 'كومبو',
         welcomeTitle: 'أهلاً بك!',
         welcomeDesc: 'هذه اللعبة مصممة للترفيه فقط.',
         continue: 'متابعة',
         enterName: 'أدخل اسمك',
         saveAndStart: 'حفظ والبدء',
         gameOver: 'نهاية اللعبة',
-        retry: 'إعادة المحاولة',
         home: '🏠 الرئيسية',
-        songsTitle: 'قائمة الأغاني',
         close: 'إغلاق',
-        uploadLocal: 'تحميل ملف mp3 من الهاتف/الكمبيوتر:',
+        uploadLocal: 'تحميل ملف mp3:',
         settingsTitle: 'الإعدادات (Settings)',
         languageLabel: 'اللغة:',
         themeLabel: 'لون اللعبة:',
-        entertainmentNote: '⚠️ ملاحظة: هذه اللعبة للترفيه فقط.'
+        entertainmentNote: '⚠️ ملاحظة: هذه اللعبة للترفيه فقط.',
+        selectSong: 'اختر أغنية',
+        selectSongDesc: 'كل ضغطة تحتسب بنقطتين.',
+        pausedTitle: 'اللعبة متوقفة',
+        resume: 'متابعة',
+        restart: 'إعادة اللعب'
       },
       en: {
         brand: 'KURDISH',
         score: 'Score',
-        balls: 'Balls',
         top: 'Top',
         songs: 'Songs',
         level: 'Level',
-        combo: 'Combo',
         welcomeTitle: 'Welcome!',
         welcomeDesc: 'This game is made purely for entertainment.',
         continue: 'Continue',
         enterName: 'Enter your name',
         saveAndStart: 'Save & Start',
         gameOver: 'Game Over',
-        retry: 'Try Again',
         home: '🏠 Home',
-        songsTitle: 'Songs List',
         close: 'Close',
-        uploadLocal: 'Upload mp3 file from phone/PC:',
+        uploadLocal: 'Upload mp3 file:',
         settingsTitle: 'Settings',
         languageLabel: 'Language:',
         themeLabel: 'Game Color:',
-        entertainmentNote: '⚠️ Note: This game is for entertainment only.'
+        entertainmentNote: '⚠️ Note: This game is for entertainment only.',
+        selectSong: 'Select a Song',
+        selectSongDesc: 'Every hit equals 2 points.',
+        pausedTitle: 'Game Paused',
+        resume: 'Resume',
+        restart: 'Restart'
       }
     };
 
@@ -485,11 +526,8 @@
     let currentSong = SONGS[0];
     let tiles = [];
     let bursts = [];
-    let floatingScores = [];
     let score = 0;
     let hits = 0;
-    let ballHits = 0;
-    let combo = 0;
     let level = 1;
     let state = 'idle';
     let countdownVal = 3;
@@ -594,7 +632,9 @@
       const bass = sum / 10;
       const delta = bass - prevBass;
       prevBass = bass;
-      const minGap = Math.max(0.18, 0.42 - level * 0.007);
+      // Faster or slower spawn based on level and beat
+      const tempoMultiplier = Math.max(0.6, 1.4 - (level * 0.02));
+      const minGap = Math.max(0.15, (0.42 - level * 0.007) * tempoMultiplier);
       if (beatCooldown <= 0 && bass > 135 && delta > 14) {
         beatCooldown = minGap;
         return true;
@@ -617,22 +657,13 @@
       const baseLine = 800 + (clamped - 1) * 200;
       const scaledSpeed = 240 + (baseLine - 800) * 0.075;
 
-      if (clamped <= Math.round(MAX_LEVEL * 0.25)) {
-        return { name: 'ئاسان (25%)', pts: 6, speed: scaledSpeed, baseLine };
-      }
-      if (clamped <= Math.round(MAX_LEVEL * 0.5)) {
-        return { name: 'ناڤنجی (25%)', pts: 4, speed: scaledSpeed + 60, baseLine };
-      }
-      return { name: 'زەحمەت (50%)', pts: 6, speed: scaledSpeed + 135, baseLine };
+      return { speed: scaledSpeed, baseLine };
     }
 
     function updateHud() {
-      const phase = getPhase(level);
       document.getElementById('scoreEl').textContent = score;
-      document.getElementById('ballHitsEl').textContent = ballHits;
       document.getElementById('topBallHitsEl').textContent = topBallHits;
       document.getElementById('levelEl').textContent = Math.min(MAX_LEVEL, level);
-      document.getElementById('comboEl').textContent = combo;
 
       const progress = Math.min(100, Math.floor((hits % BALLS_PER_LEVEL) / BALLS_PER_LEVEL * 100));
       document.getElementById('levelProgressBar').style.width = progress + '%';
@@ -646,6 +677,13 @@
       document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
       const el = document.getElementById(screenId);
       if (el) el.classList.remove('hidden');
+      
+      const progressContainer = document.getElementById('levelProgressContainer');
+      if (screenId === 'gameCanvas') {
+        progressContainer.classList.add('visible');
+      } else {
+        progressContainer.classList.remove('visible');
+      }
     }
 
     function selectSongAndStart(song) {
@@ -653,7 +691,6 @@
       audio.src = song.url;
       updateHud();
       renderSongs();
-      document.getElementById('songsModal').classList.remove('open');
       startCountdown();
     }
 
@@ -708,7 +745,7 @@
 
     function spawnTile() {
       const h = canvas.clientHeight;
-      const tileH = Math.max(98, h * 0.22);
+      const tileH = Math.max(140, h * 0.32); // Tall piano tiles
       const col = Math.floor(Math.random() * COLS);
       
       const palettes = [
@@ -724,7 +761,6 @@
         y: -tileH,
         h: tileH,
         hit: false,
-        hitAnim: 0,
         c1,
         c2
       });
@@ -741,14 +777,11 @@
       if (countdownTimer) clearInterval(countdownTimer);
       score = 0;
       hits = 0;
-      ballHits = 0;
-      combo = 0;
       level = (savedSpeedProfile && savedSpeedProfile.songId === currentSong.id && savedSpeedProfile.level)
         ? Math.min(MAX_LEVEL, Math.max(1, savedSpeedProfile.level))
         : 1;
       tiles = [];
       bursts = [];
-      floatingScores = [];
       spawnTimer = 0;
       prevBass = 0;
       beatCooldown = 0;
@@ -783,9 +816,47 @@
       saveSpeedProfile(level, getPhase(level).baseLine);
       saveScore();
       document.getElementById('endPlayerLabel').textContent = `یاریزان: ${playerName || 'یاریزان'}`;
-      document.getElementById('endReason').textContent = reason;
-      document.getElementById('endStats').textContent = `خاڵ: ${score} | تۆپێن لێدای: ${ballHits} | قۆناغ: ${level}/${MAX_LEVEL}`;
+      document.getElementById('endStats').textContent = `خاڵ: ${score} | قۆناغ: ${level}/${MAX_LEVEL}`;
       showScreen('endOverlay');
+    }
+
+    function pauseGame() {
+      if (state === 'playing') {
+        state = 'paused';
+        audio.pause();
+        showScreen('pauseOverlay');
+      }
+    }
+
+    function resumeGame() {
+      if (state === 'paused') {
+        state = 'playing';
+        showScreen('gameCanvas');
+        audio.play().catch(() => {});
+      }
+    }
+
+    function completeLevel() {
+      if (state !== 'playing') return;
+      state = 'level_complete';
+      audio.pause();
+      
+      const lang = document.getElementById('langSelect').value;
+      const titleEl = document.getElementById('levelCompleteTitle');
+      const textEl = document.getElementById('levelCompleteText');
+      
+      if (lang === 'en') {
+        titleEl.textContent = "Level Passed!";
+        textEl.textContent = `You passed Stage ${level}! Moving to Stage ${level + 1}.`;
+      } else if (lang === 'ar') {
+        titleEl.textContent = "تم اجتياز المرحلة!";
+        textEl.textContent = `لقد تجاوزت المرحلة ${level}! الانتقال إلى المرحلة ${level + 1}.`;
+      } else {
+        titleEl.textContent = "تە قۆناغ تێپەڕاند!";
+        textEl.textContent = `تە قۆناغا ${level} تێپەڕاند! دچینە سەر قۆناغا ${level + 1}.`;
+      }
+      
+      showScreen('levelCompleteOverlay');
     }
 
     function handleColInput(col) {
@@ -801,25 +872,22 @@
       }
 
       candidate.hit = true;
-      candidate.hitAnim = 1;
       hits += 1;
-      ballHits += 1;
-      combo += 1;
 
-      if (ballHits > topBallHits) {
-        saveTopBallHits(ballHits);
+      if (hits > topBallHits) {
+        saveTopBallHits(hits);
       }
 
-      const phase = getPhase(level);
-      let gained = phase.pts;
-      score += gained;
-      if (combo > 0 && combo % 30 === 0) {
-        score += 5;
-        gained += 5;
+      // EXACTLY 2 points per hit across all difficulty levels
+      score += 2;
+
+      // Check level completion based on tiles hit
+      if (hits % BALLS_PER_LEVEL === 0 && hits > 0) {
+        completeLevel();
       }
 
       const nextLevel = Math.min(MAX_LEVEL, 1 + Math.floor(hits / BALLS_PER_LEVEL));
-      if (nextLevel !== level) {
+      if (nextLevel !== level && state === 'playing') {
         level = nextLevel;
         saveSpeedProfile(level, getPhase(level).baseLine);
       }
@@ -827,7 +895,6 @@
       const cx = col * colW + colW / 2;
       const cy = Math.min(banY - 18, Math.max(candidate.y + 18, candidate.y + candidate.h / 2));
       bursts.push({ x: cx, y: cy, r: 8, maxR: colW * 0.42, alpha: 0.95, color: candidate.c1 });
-      floatingScores.push({ x: cx, y: cy - 10, text: `+${gained}`, alpha: 1 });
 
       updateHud();
     }
@@ -919,8 +986,8 @@
 
       for (const t of tiles) {
         if (t.hit) continue;
-        const x = t.col * colW + 6;
-        const tileW = colW - 12; // Style long vertical piano keys
+        const x = t.col * colW + 8;
+        const tileW = colW - 16; // Piano key style
 
         const grad = ctx.createLinearGradient(x, t.y, x, t.y + t.h);
         grad.addColorStop(0, t.c1);
@@ -948,23 +1015,6 @@
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 3;
         ctx.stroke();
-        ctx.restore();
-      }
-
-      for (let i = floatingScores.length - 1; i >= 0; i--) {
-        const f = floatingScores[i];
-        f.y -= 68 * dt;
-        f.alpha -= 1.8 * dt;
-        if (f.alpha <= 0) {
-          floatingScores.splice(i, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, f.alpha);
-        ctx.fillStyle = '#fef08a';
-        ctx.font = '900 20px system-ui';
-        ctx.textAlign = 'center';
-        ctx.fillText(f.text, f.x, f.y);
         ctx.restore();
       }
 
@@ -1008,11 +1058,11 @@
       if (!nameInput.value.trim()) return;
       savePlayerName(nameInput.value);
       loadLeaderboard();
-      startCountdown();
+      renderSongs();
+      showScreen('songSelectScreen');
     };
 
-    document.getElementById('retryBtn').onclick = startCountdown;
-    document.getElementById('nameChangeBtn').onclick = () => {
+    document.getElementById('retryBtn').onclick = () => {
       audio.pause();
       audio.currentTime = 0;
       updateHud();
@@ -1020,13 +1070,6 @@
       showScreen('nameScreen');
     };
 
-    document.getElementById('openSongsBtn').onclick = () => {
-      renderSongs();
-      document.getElementById('songsModal').classList.add('open');
-    };
-    document.getElementById('closeSongsBtn').onclick = () => {
-      document.getElementById('songsModal').classList.remove('open');
-    };
     document.getElementById('localAudioInput').onchange = (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
@@ -1036,6 +1079,37 @@
         artist: 'فایلێ ناوخۆیی',
         url: URL.createObjectURL(file)
       });
+    };
+
+    // Pause & Level Flow
+    document.getElementById('pauseBtn').onclick = pauseGame;
+    document.getElementById('resumeBtn').onclick = resumeGame;
+    document.getElementById('restartBtn').onclick = () => {
+      startCountdown();
+    };
+    document.getElementById('homeBtn').onclick = () => {
+      state = 'idle';
+      audio.pause();
+      renderSongs();
+      showScreen('songSelectScreen');
+    };
+
+    // Level Complete buttons
+    document.getElementById('nextLevelBtn').onclick = () => {
+      if (level < MAX_LEVEL) {
+        level += 1;
+        saveSpeedProfile(level, getPhase(level).baseLine);
+        state = 'playing';
+        showScreen('gameCanvas');
+        spawnTile();
+        audio.play().catch(() => {});
+      }
+    };
+    document.getElementById('levelCompleteHomeBtn').onclick = () => {
+      state = 'idle';
+      audio.pause();
+      renderSongs();
+      showScreen('songSelectScreen');
     };
 
     document.getElementById('langSelect').value = currentLang;
