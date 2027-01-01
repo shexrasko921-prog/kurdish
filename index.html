@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KURDISH — Magic Piano Tiles</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      margin: 0;
+      background: #0d0f17;
+      color: #f4f6fb;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: #141824;
+      border-inline: 1px solid #262c3d;
+    }
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: #191f2f;
+      border-bottom: 1px solid #2b3348;
+      z-index: 20;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .hud-group { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .brand { gap: 6px; }
+    .brand-title {
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+    .flag {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 3px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+    .pill {
+      background: #232b40;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    button {
+      background: #2b3550;
+      color: #fff;
+      border: 1px solid #3f4d73;
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    button.primary { background: #3b82f6; border-color: #60a5fa; }
+    .board-wrap {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #0b0d13;
+    }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 13, 19, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 30;
+      gap: 12px;
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #171c2b;
+      border: 1px solid #323c57;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-radius: 10px;
+      background: #20273b;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .song-item.active { outline: 2px solid #3b82f6; }
+    .leaderboard { width: 100%; margin-top: 8px; font-size: 13px; }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #1d2334;
+      border-radius: 8px;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="hud">
+      <div class="hud-group brand">
+        <span class="flag" aria-label="ئاڵای کوردستان">
+          <svg viewBox="0 0 36 24" width="28" height="19">
+            <rect width="36" height="8" y="0" fill="#d92626"/>
+            <rect width="36" height="8" y="8" fill="#ffffff"/>
+            <rect width="36" height="8" y="16" fill="#279b48"/>
+            <circle cx="18" cy="12" r="3.6" fill="#f2b705"/>
+          </svg>
+        </span>
+        <span class="brand-title">KURDISH</span>
+      </div>
+      <div class="hud-group">
+        <span class="pill">خاڵ: <span id="scoreEl">0</span></span>
+        <span class="pill">قۆناغ: <span id="levelEl">1</span>/30</span>
+        <span class="pill">کۆمبۆ: <span id="comboEl">0</span></span>
+        <button id="openSongsBtn">🎵 سترانان</button>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="startOverlay" class="overlay">
+        <h2 style="margin:0;">KURDISH Piano Tiles</h2>
+        <div id="currentSongLabel" style="color:#93c5fd; font-size:14px;"></div>
+        <button class="primary" id="startBtn">دەستپێک</button>
+        <div style="font-size:12px; color:#9aa4bd;">دوگمەکان: D - F - J - K یان لێدانا تبلێ</div>
+        <div class="leaderboard" id="leaderboardEl"></div>
+      </div>
+
+      <div id="endOverlay" class="overlay hidden">
+        <h2 id="endTitle" style="margin:0;">دوماهیا یارییێ</h2>
+        <div id="endReason" style="color:#fca5a5;"></div>
+        <div id="endStats"></div>
+        <button class="primary" id="retryBtn">دووبارە لێبدە</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="songsModal" class="modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong>لیستا سترانان (16)</strong>
+        <button id="closeSongsBtn">داخستن</button>
+      </div>
+      <label style="display:block; margin-bottom:12px; font-size:13px;">
+        بارکرنا فایلێ `.mp3` ژ مۆبایل/کۆمپیوتەری:
+        <input type="file" id="localAudioInput" accept="audio/*" style="margin-top:6px; width:100%;" />
+      </label>
+      <div id="songListEl"></div>
+    </div>
+  </div>
+
+  <script>
+    const SONGS = [
+      { id: 'ma-edi-ch-fayde-dket', title: 'ما ئێدی چ فایدە دکەت', artist: 'Diyar hk', url: './assets/ma-edi-ch-fayde-dket.mp3' },
+      { id: 'farhad-pirbal', title: 'فەرهاد پیرباڵ', artist: 'فەرهاد پیرباڵ', url: './assets/farhad-pirbal.mp3' },
+      { id: 'nesrine', title: 'نەسرینێ', artist: 'نەسرینێ', url: './assets/nesrine.mp3' },
+      { id: 'karwan-kamil', title: 'کاروان کامل', artist: 'کاروان کامل', url: './assets/karwan-kamil.mp3' },
+      { id: 'bilind-ibrahim', title: 'بلند ئیبراهیم', artist: 'بلند ئیبراهیم', url: './assets/bilind-ibrahim.mp3' },
+      { id: 'rumi-herki', title: 'ڕومی هەرکی', artist: 'ڕومی هەرکی', url: './assets/rumi-herki.mp3' },
+      { id: 'rebin', title: 'ڕێبین', artist: 'ڕێبین', url: './assets/rebin.mp3' },
+      { id: 'kurd', title: 'کورد', artist: 'کورد', url: './assets/kurd.mp3' },
+      { id: 'ari-jan', title: 'ئاری جان', artist: 'ئاری جان', url: './assets/ari-jan.mp3' },
+      { id: 'karwan-hawrami', title: 'کاروان هەورامی', artist: 'کاروان هەورامی', url: './assets/karwan-hawrami.mp3' },
+      { id: 'karwan-hawrami-mina', title: 'کاروان هەورامی — مینا', artist: 'کاروان هەورامی', url: './assets/karwan-hawrami-mina.mp3' },
+      { id: 'raman', title: 'ڕامان', artist: 'ڕامان', url: './assets/raman.mp3' },
+      { id: 'rozda', title: 'ڕۆژدا', artist: 'ڕۆژدا', url: './assets/rozda.mp3' },
+      { id: 'elend-hazim', title: 'ئێلەند حازم', artist: 'ئێلەند حازم', url: './assets/elend-hazim.mp3' },
+      { id: 'rumi', title: 'ڕومی', artist: 'ڕومی', url: './assets/rumi.mp3' },
+      { id: 'elend-u-rumi', title: 'ئێلەند و ڕومی', artist: 'ئێلەند و ڕومی', url: './assets/elend-u-rumi.mp3' },
+    ];
+
+    const COLS = 4;
+    const LB_KEY = 'kurdish_mpt_lb_v1';
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.crossOrigin = 'anonymous';
+
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+    let beatCooldown = 0;
+    let prevBass = 0;
+
+    let currentSong = SONGS[0];
+    let tiles = [];
+    let score = 0;
+    let hits = 0;
+    let combo = 0;
+    let level = 1;
+    let state = 'idle';
+    let countdownVal = 3;
+    let lastTime = 0;
+    let spawnTimer = 0;
+    let nextTileId = 1;
+
+    function initAudioAnalyser() {
+      if (audioCtx) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      const src = audioCtx.createMediaElementSource(audio);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+
+    function detectBeat(dt) {
+      beatCooldown = Math.max(0, beatCooldown - dt);
+      if (!analyser || !freqData || audio.paused) return false;
+      analyser.getByteFrequencyData(freqData);
+      let sum = 0;
+      for (let i = 1; i <= 10; i++) sum += freqData[i];
+      const bass = sum / 10;
+      const delta = bass - prevBass;
+      prevBass = bass;
+      const minGap = Math.max(0.18, 0.42 - level * 0.007);
+      if (beatCooldown <= 0 && bass > 135 && delta > 14) {
+        beatCooldown = minGap;
+        return true;
+      }
+      return false;
+    }
+
+    function resize() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function getPhase(lvl) {
+      if (lvl <= 7) return { name: 'ئاسان', pts: 6, speed: 240 + lvl * 12 };
+      if (lvl <= 15) return { name: 'ناڤنجی', pts: 4, speed: 340 + lvl * 14 };
+      return { name: 'زەحمەت', pts: 6, speed: 460 + lvl * 16 };
+    }
+
+    function updateHud() {
+      document.getElementById('scoreEl').textContent = score;
+      document.getElementById('levelEl').textContent = Math.min(30, level);
+      document.getElementById('comboEl').textContent = combo;
+      document.getElementById('currentSongLabel').textContent = `${currentSong.title} — ${currentSong.artist}`;
+    }
+
+    function renderSongs() {
+      const list = document.getElementById('songListEl');
+      list.innerHTML = '';
+      SONGS.forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'song-item' + (s.id === currentSong.id ? ' active' : '');
+        div.innerHTML = `<div><strong>${s.title}</strong><div style="font-size:12px;color:#9aa4bd;">${s.artist}</div></div>`;
+        const btn = document.createElement('button');
+        btn.textContent = s.id === currentSong.id ? 'هەلبژارتی' : 'هەلبژێرە';
+        btn.onclick = () => {
+          currentSong = s;
+          audio.src = s.url;
+          updateHud();
+          renderSongs();
+          document.getElementById('songsModal').classList.remove('open');
+        };
+        div.appendChild(btn);
+        list.appendChild(div);
+      });
+    }
+
+    function loadLeaderboard() {
+      const raw = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+      const map = new Map();
+      raw.forEach((row) => {
+        const prev = map.get(row.songId);
+        if (!prev || row.score > prev.score) map.set(row.songId, row);
+      });
+      const sorted = [...map.values()].sort((a, b) => b.score - a.score).slice(0, 5);
+      const el = document.getElementById('leaderboardEl');
+      if (!sorted.length) { el.innerHTML = ''; return; }
+      el.innerHTML = '<div style="font-size:12px;color:#9aa4bd;margin-bottom:4px;">باشترین خاڵان</div>' +
+        sorted.map((r, i) => `<div class="lb-row"><span>#${i + 1} ${r.title}</span><strong>${r.score}</strong></div>`).join('');
+    }
+
+    function saveScore() {
+      const raw = JSON.parse(localStorage.getItem(LB_KEY) || '[]');
+      raw.push({ songId: currentSong.id, title: currentSong.title, score });
+      localStorage.setItem(LB_KEY, JSON.stringify(raw));
+      loadLeaderboard();
+    }
+
+    function spawnTile() {
+      const h = canvas.clientHeight;
+      const tileH = Math.max(95, h * 0.22);
+      const col = Math.floor(Math.random() * COLS);
+      tiles.push({ id: nextTileId++, col, y: -tileH, h: tileH, hit: false });
+    }
+
+    function startCountdown() {
+      score = 0; hits = 0; combo = 0; level = 1; tiles = []; spawnTimer = 0; prevBass = 0; beatCooldown = 0;
+      state = 'countdown';
+      countdownVal = 3;
+      document.getElementById('startOverlay').classList.add('hidden');
+      document.getElementById('endOverlay').classList.add('hidden');
+      updateHud();
+      audio.src = currentSong.url;
+      audio.currentTime = 0;
+
+      const timer = setInterval(() => {
+        countdownVal -= 1;
+        if (countdownVal <= 0) {
+          clearInterval(timer);
+          state = 'playing';
+          spawnTile();
+          initAudioAnalyser();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+          audio.play().catch(() => {});
+        }
+      }, 1000);
+    }
+
+    function endGame(reason) {
+      if (state === 'ended') return;
+      state = 'ended';
+      audio.pause();
+      saveScore();
+      document.getElementById('endReason').textContent = reason;
+      document.getElementById('endStats').textContent = `خاڵ: ${score} | قۆناغ: ${level}/30`;
+      document.getElementById('endOverlay').classList.remove('hidden');
+    }
+
+    function handleColInput(col) {
+      if (state !== 'playing') return;
+      const h = canvas.clientHeight;
+      const banY = h * 0.92;
+      const candidate = tiles.find((t) => !t.hit && t.col === col && t.y + t.h >= h * 0.35 && t.y <= banY);
+      if (!candidate) {
+        endGame('لێدان د جهێ خەلەت دا بوو!');
+        return;
+      }
+      candidate.hit = true;
+      hits += 1;
+      combo += 1;
+      const phase = getPhase(level);
+      score += phase.pts;
+      if (combo > 0 && combo % 30 === 0) score += 5;
+      level = Math.min(30, 1 + Math.floor(hits / 12));
+      updateHud();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (y >= rect.height * 0.92) {
+        endGame('لێدان د هەرێما قەدەغە دا بوو!');
+        return;
+      }
+      const col = Math.min(COLS - 1, Math.max(0, Math.floor((x / rect.width) * COLS)));
+      handleColInput(col);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const map = { d: 0, f: 1, j: 2, k: 3 };
+      const k = e.key.toLowerCase();
+      if (k in map) handleColInput(map[k]);
+    });
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
+      lastTime = now;
+
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      const colW = w / COLS;
+      const decisionY = h * 0.82;
+      const banY = h * 0.92;
+
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 1; i < COLS; i++) {
+        ctx.strokeStyle = '#202638';
+        ctx.beginPath();
+        ctx.moveTo(i * colW, 0);
+        ctx.lineTo(i * colW, h);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
+      ctx.fillRect(0, banY, w, h - banY);
+      ctx.fillStyle = '#fca5a5';
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText('🚫 ل ڤێرێ لێ نەدە', w / 2, banY + 20);
+
+      ctx.strokeStyle = '#ef4444';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, decisionY);
+      ctx.lineTo(w, decisionY);
+      ctx.stroke();
+
+      if (state === 'playing') {
+        const phase = getPhase(level);
+        spawnTimer += dt;
+        const fallbackInterval = Math.max(0.32, 0.78 - level * 0.014);
+        const beatHit = detectBeat(dt);
+        if (beatHit || spawnTimer >= fallbackInterval) {
+          spawnTimer = 0;
+          spawnTile();
+        }
+        for (const t of tiles) {
+          t.y += phase.speed * dt;
+          if (!t.hit && t.y > h) {
+            endGame('بلۆکەک بێ لێدان دەرباز بوو!');
+            break;
+          }
+        }
+        tiles = tiles.filter((t) => !t.hit && t.y <= h + 120);
+      }
+
+      for (const t of tiles) {
+        if (t.hit) continue;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(t.col * colW + 3, t.y, colW - 6, t.h);
+      }
+
+      if (state === 'countdown') {
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 72px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(countdownVal), w / 2, h / 2);
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById('startBtn').onclick = startCountdown;
+    document.getElementById('retryBtn').onclick = startCountdown;
+    document.getElementById('openSongsBtn').onclick = () => { renderSongs(); document.getElementById('songsModal').classList.add('open'); };
+    document.getElementById('closeSongsBtn').onclick = () => document.getElementById('songsModal').classList.remove('open');
+    document.getElementById('localAudioInput').onchange = (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      currentSong = { id: 'local-' + Date.now(), title: file.name, artist: 'فایلێ ناوخۆیی', url: URL.createObjectURL(file) };
+      audio.src = currentSong.url;
+      updateHud();
+      document.getElementById('songsModal').classList.remove('open');
+    };
+
+    audio.src = currentSong.url;
+    updateHud();
+    renderSongs();
+    loadLeaderboard();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
