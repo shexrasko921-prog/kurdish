@@ -161,6 +161,7 @@
       <div id="startOverlay" class="overlay">
         <h2 style="margin:0;">KURDISH Piano Tiles</h2>
         <div id="currentSongLabel" style="color:#93c5fd; font-size:14px;"></div>
+        <div id="phaseInfoLabel" style="color:#cbd5e1; font-size:12px;"></div>
         <button class="primary" id="startBtn">دەستپێک</button>
         <div style="font-size:12px; color:#9aa4bd;">دوگمەکان: D - F - J - K یان لێدانا تبلێ</div>
         <div class="leaderboard" id="leaderboardEl"></div>
@@ -178,7 +179,7 @@
   <div id="songsModal" class="modal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <strong>لیستا سترانان (16)</strong>
+        <strong>لیستا سترانان (15)</strong>
         <button id="closeSongsBtn">داخستن</button>
       </div>
       <label style="display:block; margin-bottom:12px; font-size:13px;">
@@ -190,7 +191,8 @@
   </div>
 
   <script>
-    const SONGS = [ { id: 'song-1', title: 'Diyar hk demek bo 2026', artist: 'Diyar HK', url: 'Diyar hk demek bo 2026.mp3' },
+    const SONGS = [
+  { id: 'song-1', title: 'Diyar hk demek bo 2026', artist: 'Diyar HK', url: 'Diyar hk demek bo 2026.mp3' },
   { id: 'song-2', title: 'فڕێم مەدە', artist: 'Taher Ebrahimi & Ferhad Pirbal', url: 'Taher Ebrahimi Frem Mada- Ferhad Pirbal طاهر ابراهیمی فڕێم مەدە - فەرهاد پیربال 2027.mp3' },
   { id: 'song-3', title: 'Nesrine', artist: 'Berdan Mardini', url: 'BERDAN MARDİNİ - NESRİNE Official Video.mp3' },
   { id: 'song-4', title: 'Binaz', artist: 'Karwan Kamil & Dashni Morad', url: 'Karwan Kamil Dashni Morad - Binaz Kurdish Music.mp3' },
@@ -208,7 +210,10 @@
 ];
 
     const COLS = 4;
+    const MAX_LEVEL = 30;
     const LB_KEY = 'kurdish_mpt_lb_v1';
+    const SPEED_KEY = 'kurdish_mpt_speed_v1';
+
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const audio = new Audio();
@@ -223,6 +228,7 @@
 
     let currentSong = SONGS[0];
     let tiles = [];
+    let bursts = [];
     let score = 0;
     let hits = 0;
     let combo = 0;
@@ -232,6 +238,27 @@
     let lastTime = 0;
     let spawnTimer = 0;
     let nextTileId = 1;
+    let savedSpeedProfile = loadSpeedProfile();
+
+    function loadSpeedProfile() {
+      try {
+        return JSON.parse(localStorage.getItem(SPEED_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveSpeedProfile(lvl, rawSpeed) {
+      savedSpeedProfile = {
+        songId: currentSong.id,
+        level: lvl,
+        rawSpeed,
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(SPEED_KEY, JSON.stringify(savedSpeedProfile));
+      } catch {}
+    }
 
     function initAudioAnalyser() {
       if (audioCtx) return;
@@ -274,16 +301,27 @@
     resize();
 
     function getPhase(lvl) {
-      if (lvl <= 7) return { name: 'ئاسان', pts: 6, speed: 240 + lvl * 12 };
-      if (lvl <= 15) return { name: 'ناڤنجی', pts: 4, speed: 340 + lvl * 14 };
-      return { name: 'زەحمەت', pts: 6, speed: 460 + lvl * 16 };
+      const clamped = Math.max(1, Math.min(MAX_LEVEL, lvl));
+      const baseLine = 800 + (clamped - 1) * 200;
+      const scaledSpeed = 240 + (baseLine - 800) * 0.075;
+
+      if (clamped <= Math.round(MAX_LEVEL * 0.25)) {
+        return { name: 'ئاسان (25%)', pts: 6, speed: scaledSpeed, baseLine };
+      }
+      if (clamped <= Math.round(MAX_LEVEL * 0.5)) {
+        return { name: 'ناڤنجی (25%)', pts: 4, speed: scaledSpeed + 60, baseLine };
+      }
+      return { name: 'زەحمەت (50%)', pts: 6, speed: scaledSpeed + 135, baseLine };
     }
 
     function updateHud() {
+      const phase = getPhase(level);
       document.getElementById('scoreEl').textContent = score;
-      document.getElementById('levelEl').textContent = Math.min(30, level);
+      document.getElementById('levelEl').textContent = Math.min(MAX_LEVEL, level);
       document.getElementById('comboEl').textContent = combo;
       document.getElementById('currentSongLabel').textContent = `${currentSong.title} — ${currentSong.artist}`;
+      document.getElementById('phaseInfoLabel').textContent =
+        `ئاست: ${phase.name} | خاڵ: +${phase.pts} | لەزاتی: ${phase.baseLine}`;
     }
 
     function renderSongs() {
@@ -330,13 +368,39 @@
 
     function spawnTile() {
       const h = canvas.clientHeight;
-      const tileH = Math.max(95, h * 0.22);
+      const tileH = Math.max(98, h * 0.22);
       const col = Math.floor(Math.random() * COLS);
-      tiles.push({ id: nextTileId++, col, y: -tileH, h: tileH, hit: false });
+      const palettes = [
+        ['#38bdf8', '#2563eb'],
+        ['#a855f7', '#6366f1'],
+        ['#10b981', '#0d9488'],
+        ['#f59e0b', '#ea580c']
+      ];
+      const [c1, c2] = palettes[col % palettes.length];
+      tiles.push({
+        id: nextTileId++,
+        col,
+        y: -tileH,
+        h: tileH,
+        hit: false,
+        hitAnim: 0,
+        c1,
+        c2
+      });
     }
 
     function startCountdown() {
-      score = 0; hits = 0; combo = 0; level = 1; tiles = []; spawnTimer = 0; prevBass = 0; beatCooldown = 0;
+      score = 0;
+      hits = 0;
+      combo = 0;
+      level = (savedSpeedProfile && savedSpeedProfile.songId === currentSong.id && savedSpeedProfile.level)
+        ? Math.min(MAX_LEVEL, Math.max(1, savedSpeedProfile.level))
+        : 1;
+      tiles = [];
+      bursts = [];
+      spawnTimer = 0;
+      prevBass = 0;
+      beatCooldown = 0;
       state = 'countdown';
       countdownVal = 3;
       document.getElementById('startOverlay').classList.add('hidden');
@@ -362,28 +426,44 @@
       if (state === 'ended') return;
       state = 'ended';
       audio.pause();
+      saveSpeedProfile(level, getPhase(level).baseLine);
       saveScore();
       document.getElementById('endReason').textContent = reason;
-      document.getElementById('endStats').textContent = `خاڵ: ${score} | قۆناغ: ${level}/30`;
+      document.getElementById('endStats').textContent = `خاڵ: ${score} | قۆناغ: ${level}/${MAX_LEVEL}`;
       document.getElementById('endOverlay').classList.remove('hidden');
     }
 
     function handleColInput(col) {
       if (state !== 'playing') return;
       const h = canvas.clientHeight;
+      const w = canvas.clientWidth;
+      const colW = w / COLS;
       const banY = h * 0.92;
       const candidate = tiles.find((t) => !t.hit && t.col === col && t.y + t.h >= h * 0.35 && t.y <= banY);
       if (!candidate) {
         endGame('لێدان د جهێ خەلەت دا بوو!');
         return;
       }
+
       candidate.hit = true;
+      candidate.hitAnim = 1;
       hits += 1;
       combo += 1;
+
       const phase = getPhase(level);
       score += phase.pts;
       if (combo > 0 && combo % 30 === 0) score += 5;
-      level = Math.min(30, 1 + Math.floor(hits / 12));
+
+      const nextLevel = Math.min(MAX_LEVEL, 1 + Math.floor(hits / 12));
+      if (nextLevel !== level) {
+        level = nextLevel;
+        saveSpeedProfile(level, getPhase(level).baseLine);
+      }
+
+      const cx = col * colW + colW / 2;
+      const cy = Math.min(banY - 18, Math.max(candidate.y + 18, candidate.y + candidate.h / 2));
+      bursts.push({ x: cx, y: cy, r: 8, maxR: colW * 0.42, alpha: 0.95, color: candidate.c1 });
+
       updateHud();
     }
 
@@ -404,6 +484,17 @@
       const k = e.key.toLowerCase();
       if (k in map) handleColInput(map[k]);
     });
+
+    function drawRoundedRect(x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
 
     function loop(now) {
       const dt = Math.min(0.05, (now - (lastTime || now)) / 1000);
@@ -441,7 +532,7 @@
       if (state === 'playing') {
         const phase = getPhase(level);
         spawnTimer += dt;
-        const fallbackInterval = Math.max(0.32, 0.78 - level * 0.014);
+        const fallbackInterval = Math.max(0.24, 0.72 - level * 0.015);
         const beatHit = detectBeat(dt);
         if (beatHit || spawnTimer >= fallbackInterval) {
           spawnTimer = 0;
@@ -459,8 +550,49 @@
 
       for (const t of tiles) {
         if (t.hit) continue;
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(t.col * colW + 3, t.y, colW - 6, t.h);
+        const x = t.col * colW + 4;
+        const tileW = colW - 8;
+
+        const grad = ctx.createLinearGradient(x, t.y, x, t.y + t.h);
+        grad.addColorStop(0, t.c1);
+        grad.addColorStop(1, t.c2);
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.35)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = grad;
+        drawRoundedRect(x, t.y, tileW, t.h, 14);
+        ctx.fill();
+        ctx.restore();
+
+        const ballR = Math.min(tileW * 0.18, t.h * 0.16, 15);
+        const ballX = x + tileW / 2;
+        const ballY = t.y + t.h / 2;
+        ctx.beginPath();
+        ctx.arc(ballX, ballY, ballR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.stroke();
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.r += 160 * dt;
+        b.alpha -= 2.6 * dt;
+        if (b.alpha <= 0) {
+          bursts.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, b.alpha);
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, Math.min(b.maxR, b.r), 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
       }
 
       if (state === 'countdown') {
